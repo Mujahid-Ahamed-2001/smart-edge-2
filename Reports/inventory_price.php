@@ -80,132 +80,332 @@ $shop_id = $_SESSION['shop_id'];
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
-                         $total_purchase_sum = 0;
-                         $total_selling_sum = 0;
-                        $InvObj = new Report();
-                        
+                        <?php
+
+                        $total_purchase_sum = 0;
+                        $total_selling_sum = 0;
+
                         $dbObj = new DBTransactions();
 
-                        //get company stat
-                        $sql = "SELECT * FROM shop
-                        INNER JOIN company ON company.CMID = shop.Company_CMID
-                        WHERE SHID = ".$shop_id.";";
 
-                        $shopData = $dbObj->getData($sql);
-                        $multi_category = floatval($shopData[0]['is_multicategory']);
-                        $company_id = floatval($shopData[0]['CMID']);
+                        // =========================================================
+                        // INVENTORY VALUE
+                        //
+                        // IMPORTANT:
+                        // Each inventory row represents its own stock/batch.
+                        //
+                        // Each batch uses its respective PurchasePrice and
+                        // SellingPrice from pricehistory.
+                        //
+                        // This calculation is the SAME as Daily Business Summary.
+                        // =========================================================
 
-                        if($shopObj->hasMinus($shop_id))
-                        {
-                            if($multi_category == 1)
-                            {
-                                $sql = "SELECT  products_PDID, Barcode, ItemName, CurrentQty FROM inventory 
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                INNER JOIN shop ON shop.SHID = products.shop_SHID
-                                WHERE shop.Company_CMID = ".$company_id." GROUP BY products.PDID,inventory.BatchID;";
-                            }//has multi category
-                            else
-                            {
-                                $sql = "SELECT  products_PDID, Barcode, ItemName, CurrentQty FROM inventory 
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                WHERE inventory.shop_SHID = ".$shop_id." GROUP BY products.PDID,inventory.BatchID;";
-                            }
+                        $sql = "SELECT
 
-                        }//has minus
-                        else
-                        {
-                            if($multi_category == 1)
-                            {
-                                $sql = "SELECT  products_PDID, Barcode, ItemName, CurrentQty FROM inventory 
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                INNER JOIN shop ON shop.SHID = products.shop_SHID
-                                WHERE shop.Company_CMID = ".$company_id." AND CurrentQty>0 GROUP BY products.PDID,inventory.BatchID;";
-                            }//has multi category
-                            else
-                            {
-                                $sql = "SELECT  products_PDID, Barcode, ItemName, CurrentQty FROM inventory 
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                WHERE inventory.shop_SHID = ".$shop_id." AND CurrentQty>0 GROUP BY products.PDID,inventory.BatchID;";
-                            }
-                        }//no minus
+                                i.INID,
+
+                                i.BatchID,
+
+                                i.products_PDID,
+
+                                i.CurrentQty,
+
+                                p.Barcode,
+
+                                p.ItemName,
+
+                                ph.PurchasePrice,
+
+                                ph.SellingPrice
+
+
+                            FROM inventory i
+
+
+                            INNER JOIN products p
+
+                                ON p.PDID =
+                                i.products_PDID
+
+
+                            INNER JOIN pricehistory ph
+
+                                ON ph.Inventory_INID =
+                                i.INID
+
+
+                            WHERE
+
+                                i.shop_SHID =
+                                    " . (int)$shop_id . "
+
+                                AND
+
+                                p.ProductStat = 1
+
+                                AND
+
+                                p.ItemType = 'P'
+
+                                AND
+
+                                i.is_default != 1
+
+                                AND
+
+                                COALESCE(
+                                    i.CurrentQty,
+                                    0
+                                ) > 0
+
+
+                            ORDER BY
+
+                                p.ItemName ASC,
+
+                                i.BatchID ASC
+
+                        ";
+
+
+                        $invData =
+                            $dbObj->getData(
+                                $sql
+                            );
+
 
                         $row_count = 0;
-                        $invData = $dbObj->getData($sql);
 
-                        foreach($invData as $row)
+
+                        if (!empty($invData))
                         {
-                            // print_r($row);
-                            $row_count += 1;
-                            $product_id = $row['products_PDID'];
-                            $barcode = $row['Barcode'];
-                            $item_name = $row['ItemName'];
-
-                            if($shopObj->hasMinus($shop_id))
+                            foreach ($invData as $row)
                             {
-                                $sql_1 = "SELECT * , sum(CurrentQty) as TotalQty, pricehistory.PurchasePrice AS PurchasePrice, pricehistory.SellingPrice AS SellingPrice  FROM inventory 
-                                INNER JOIN pricehistory ON pricehistory.Inventory_INID = inventory.INID
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                WHERE inventory.shop_SHID = ".$shop_id." AND inventory.products_PDID = ".$product_id.";";
-                            }// has minus
-                            else
-                            {
-                                $sql_1 = "SELECT *, sum(CurrentQty) as TotalQty, pricehistory.PurchasePrice AS PurchasePrice, pricehistory.SellingPrice AS SellingPrice  FROM inventory 
-                                INNER JOIN pricehistory ON pricehistory.Inventory_INID = inventory.INID
-                                INNER JOIN products ON products.PDID = inventory.products_PDID 
-                                WHERE inventory.shop_SHID = ".$shop_id." AND CurrentQty > 0 AND inventory.products_PDID = ".$product_id.";";
-                            }//no minus
-                            
-                            // $sql_1 = "SELECT SUM(CurrentQty) AS totalCurrent, sum(BillQty) as totalBill, sum(ReturnQty) as totalReturn, sum(TransferInQty) as totalTransferIn, sum(TransferOutQty) as totalTransferOut FROM inventory 
-                            // WHERE products_PDID= ".$product_id." AND  shop_SHID = ".$shop_id.";";
 
-                          
-                            $detailData = $dbObj->getData($sql_1);
+                                $row_count++;
 
-                            $total_current_qty = floatval($row["CurrentQty"]);
-                            $unit_purchase_price = floatval($detailData[0]['PurchasePrice']);
-                            $unit_selling_price = floatval($detailData[0]['SellingPrice']);
-                            
-                            $total_purchase_price = $total_current_qty * $unit_purchase_price;
-                            $total_selling_price = $total_current_qty * $unit_selling_price;
 
-                            // Add to total sum
-                            $total_purchase_sum += $total_purchase_price;
-                            $total_selling_sum += $total_selling_price;
+                                // =============================================
+                                // Inventory / Batch Information
+                                // =============================================
 
-                            // $total_transfer_in_qty = $detailData[0]['totalTransferIn'];
-                            // $total_transfer_out_qty = $detailData[0]['totalTransferOut'];
-                            ?>
-                            <tr>
-                                <td><?php echo $row_count;?></td>
-                                <td><?php echo $barcode . "<br>" . $item_name;?></td>
-                                <td><?php echo $row["CurrentQty"];?></td>
-                                <td><?php echo $unit_purchase_price;?></td>
-                                <td><?php echo $unit_selling_price;?></td>
-                                <td><?php echo $total_purchase_price;?></td>
-                                <td><?php echo $total_selling_price;?></td>
-                            </tr>
-                            <?php 
+                                $barcode =
+                                    $row['Barcode'];
 
-                        }//foreach 1
+                                $item_name =
+                                    $row['ItemName'];
 
-                        // $has_minus = $shopObj->hasMinus($shop_id);
-                        // echo $has_minus;
-                        // $invData = $InvObj->Inventory($has_minus);
+                                $batch_id =
+                                    $row['BatchID'];
+
+
+                                // =============================================
+                                // Quantity
+                                // =============================================
+
+                                $current_qty =
+                                    (float)$row['CurrentQty'];
+
+
+                                // =============================================
+                                // Respective Batch Prices
+                                // =============================================
+
+                                $unit_purchase_price =
+                                    (float)$row['PurchasePrice'];
+
+                                $unit_selling_price =
+                                    (float)$row['SellingPrice'];
+
+
+                                // =============================================
+                                // Batch Values
+                                // =============================================
+
+                                $total_purchase_price =
+                                    $current_qty
+                                    *
+                                    $unit_purchase_price;
+
+
+                                $total_selling_price =
+                                    $current_qty
+                                    *
+                                    $unit_selling_price;
+
+
+                                // =============================================
+                                // Grand Totals
+                                // =============================================
+
+                                $total_purchase_sum +=
+                                    $total_purchase_price;
+
+                                $total_selling_sum +=
+                                    $total_selling_price;
+
+                                ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?= $row_count ?>
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= htmlspecialchars($barcode) ?>
+
+                                        <br>
+
+                                        <?= htmlspecialchars($item_name) ?>
+
+                                        <br>
+
+                                        <small class="text-muted">
+                                            Batch: <?= htmlspecialchars($batch_id) ?>
+                                        </small>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= number_format(
+                                            $current_qty,
+                                            3,
+                                            '.',
+                                            ','
+                                        ) ?>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= number_format(
+                                            $unit_purchase_price,
+                                            2,
+                                            '.',
+                                            ','
+                                        ) ?>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= number_format(
+                                            $unit_selling_price,
+                                            2,
+                                            '.',
+                                            ','
+                                        ) ?>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= number_format(
+                                            $total_purchase_price,
+                                            2,
+                                            '.',
+                                            ','
+                                        ) ?>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <?= number_format(
+                                            $total_selling_price,
+                                            2,
+                                            '.',
+                                            ','
+                                        ) ?>
+
+                                    </td>
+
+                                </tr>
+
+                                <?php
+
+                            }
+                        }
+
                         ?>
                     </tbody>
                     <tfoot>
-                    <tr>
-                        <td colspan="5"></td>
-                        <td><strong>Total Selling Price:</strong></td>
-                        <td><strong><?php echo $total_selling_sum; ?></strong> <input type="hidden" name="total_selling_sum" id="total_selling_sum" value="<?=$total_selling_sum?>"></td>
-                    </tr>
-                    <tr>
-                        <td colspan="5"></td>
-                        <td><strong>Total Purchase Price:</strong></td>
-                        <td><strong><?php echo $total_purchase_sum; ?></strong> <input type="hidden" name="total_purchase_sum" id="total_purchase_sum" value="<?=$total_purchase_sum?>"></td>
-                    </tr>
-                </tfoot>
+
+                        <tr>
+
+                            <td colspan="5"></td>
+
+                            <td>
+                                <strong>
+                                    Total Selling Price:
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    <?= number_format(
+                                        $total_selling_sum,
+                                        2,
+                                        '.',
+                                        ','
+                                    ) ?>
+                                </strong>
+
+                                <input
+                                    type="hidden"
+                                    name="total_selling_sum"
+                                    id="total_selling_sum"
+                                    value="<?= $total_selling_sum ?>"
+                                >
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr>
+
+                            <td colspan="5"></td>
+
+                            <td>
+                                <strong>
+                                    Total Purchase Price:
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    <?= number_format(
+                                        $total_purchase_sum,
+                                        2,
+                                        '.',
+                                        ','
+                                    ) ?>
+                                </strong>
+
+                                <input
+                                    type="hidden"
+                                    name="total_purchase_sum"
+                                    id="total_purchase_sum"
+                                    value="<?= $total_purchase_sum ?>"
+                                >
+
+                            </td>
+
+                        </tr>
+
+                    </tfoot>
                 </table>
                 </div>
                 </div>
@@ -224,11 +424,5 @@ $shop_id = $_SESSION['shop_id'];
 <?php require_once '../View/footer.php';?> 
 <script src="../Assets/jquery/inventory_price.js"></script>
 <!-- <script src="../Assets/libs/jquery/dist/jquery.min.js"></script> -->
-    <script src="../Assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../Assets/js/sidebarmenu.js"></script>
-    <script src="../Assets/js/app.min.js"></script>
-    <script src="../Assets/libs/apexcharts/dist/apexcharts.min.js"></script>
-    <script src="../Assets/libs/simplebar/dist/simplebar.js"></script>
-    <script src="../Assets/js/dashboard.js"></script>
 </body>
 </html>

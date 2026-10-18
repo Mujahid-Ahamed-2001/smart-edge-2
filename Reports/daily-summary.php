@@ -745,12 +745,12 @@ $cashCounterEnabled = false;
 
                                     </thead>
 
-
-                                    <tbody id="top_products_body">
+                                    <tbody id="top_products_body"></tbody>
+                                    <!-- <tbody id="top_products_body"> -->
 
                                         <!-- Sample Data -->
 
-                                        <tr>
+                                        <!-- <tr>
 
                                             <td>
                                                 1
@@ -874,7 +874,7 @@ $cashCounterEnabled = false;
 
                                         </tr>
 
-                                    </tbody>
+                                    </tbody> -->
 
                                 </table>
 
@@ -916,7 +916,7 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="walk_in_sales">
-                                        109
+                                        0
                                     </strong>
 
                                 </div>
@@ -930,7 +930,7 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="registered_customers">
-                                        33
+                                        0
                                     </strong>
 
                                 </div>
@@ -944,7 +944,7 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="credit_given_today">
-                                        Rs. 15,000
+                                        Rs. 0.00
                                     </strong>
 
                                 </div>
@@ -958,7 +958,7 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="credit_collected">
-                                        Rs. 24,500
+                                        Rs. 0.00
                                     </strong>
 
                                 </div>
@@ -973,7 +973,7 @@ $cashCounterEnabled = false;
                                 </span>
 
                                 <strong id="outstanding_customer_credit">
-                                    Rs. 348,600
+                                    Rs. 0.00
                                 </strong>
 
                             </div>
@@ -1002,12 +1002,12 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="sales_returns_amount">
-                                        Rs. 3,840
+                                        Rs. 0.00
                                     </strong>
 
                                     <p>
                                         <span id="sales_returns_count">
-                                            6
+                                            0
                                         </span>
                                         returned invoices
                                     </p>
@@ -1032,12 +1032,12 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="supplier_payment_amount">
-                                        Rs. 42,000
+                                        Rs. 0.00
                                     </strong>
 
                                     <p>
                                         <span id="supplier_payment_count">
-                                            3
+                                            0
                                         </span>
                                         settlements today
                                     </p>
@@ -1062,12 +1062,12 @@ $cashCounterEnabled = false;
                                     </span>
 
                                     <strong id="discount_given_amount">
-                                        Rs. 5,620
+                                        Rs. 0.00
                                     </strong>
 
                                     <p>
                                         <span id="discount_percentage">
-                                            1.9%
+                                            0%
                                         </span>
                                         of gross sales
                                     </p>
@@ -1100,7 +1100,7 @@ $cashCounterEnabled = false;
                                 <p>
                                     Summary generated for
                                     <span id="summary_generated_date">
-                                        21 Sep 2026
+                                        
                                     </span>.
                                 </p>
 
@@ -1152,7 +1152,7 @@ $cashCounterEnabled = false;
     <!-- footer Start  -->
     <?php include '../View/footer.php';?> 
     <script src="../Assets/js/chart2.js"></script>
-    <script src="../Assets/jquery/daily-summary.js?v=1"></script>
+    <script src="../Assets/jquery/daily-summary.js?v=5"></script>
     <!-- footer End  -->
 </body>
 </html>

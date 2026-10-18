@@ -2897,3 +2897,254 @@
 .summary-card {
     color: #0e9384;
 }
+
+/* =========================================================
+   PAYMENT COLLECTION LOADING
+========================================================= */
+
+.payment-collection-card {
+    position: relative;
+}
+
+.payment-collection-card.is-loading {
+    min-height: 280px;
+}
+
+.payment-collection-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+}
+
+.payment-collection-loading-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+
+    background: #ffffff;
+    border: 1px solid #e7edf4;
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(16, 24, 40, 0.08);
+
+    color: #344054;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-collection-loading-content .spinner-border {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.payment-collection-card.is-loading
+.payment-collection-list,
+
+.payment-collection-card.is-loading
+.payment-total {
+    opacity: 0.4;
+}
+.inventory-activity-card {
+    position: relative;
+}
+
+.inventory-activity-card.is-loading {
+    min-height: 280px;
+}
+
+.inventory-activity-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+}
+
+.inventory-activity-loading-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(16, 24, 40, 0.08);
+
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.inventory-activity-loading-content .spinner-border {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.top-products-card {
+    position: relative;
+}
+
+.top-products-card.is-loading {
+    min-height: 280px;
+}
+
+.top-products-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+}
+
+.top-products-loading-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+
+    background: #ffffff;
+    border: 1px solid #e7edf4;
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(16, 24, 40, 0.08);
+
+    color: #344054;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.top-products-loading-content .spinner-border {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.customer-credit-card {
+    position: relative;
+}
+
+.customer-credit-card.is-loading {
+    min-height: 280px;
+}
+
+.customer-credit-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+}
+
+.customer-credit-loading-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+
+    background: #ffffff;
+
+    border: 1px solid #e7edf4;
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(16, 24, 40, 0.08);
+
+    color: #344054;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.customer-credit-loading-content .spinner-border {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}
+
+.additional-summary-column {
+    position: relative;
+}
+
+.additional-summary-column.is-loading {
+    min-height: 300px;
+}
+
+.additional-summary-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+}
+
+.additional-summary-loading-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 18px;
+
+    background: #fff;
+    border: 1px solid #e7edf4;
+    border-radius: 9px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(16, 24, 40, 0.08);
+
+    color: #344054;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.additional-summary-loading-content .spinner-border {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+}

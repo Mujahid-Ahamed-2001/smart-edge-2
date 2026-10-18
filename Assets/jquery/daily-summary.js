@@ -20,6 +20,598 @@ function TableLoading($table, TableName = "Data") {
     `;
     $table.find('tbody').html(loaderHtml);
 }
+function setCustomerCreditLoading(isLoading)
+{
+    let $section =
+        $(".customer-credit-card");
+
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+
+    if (isLoading)
+    {
+        $section.addClass(
+            "is-loading"
+        );
+
+
+        if (
+            !$section.find(
+                ".customer-credit-loading-overlay"
+            ).length
+        )
+        {
+            $section.append(`
+
+                <div class="customer-credit-loading-overlay">
+
+                    <div class="customer-credit-loading-content">
+
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>
+                            Loading customer summary...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass(
+            "is-loading"
+        );
+
+
+        $section.find(
+            ".customer-credit-loading-overlay"
+        ).remove();
+    }
+}
+
+let customerCreditRequest = null;
+
+
+function getCustomerCredit()
+{
+    let selectedDate =
+        $("#daily_summary_date").val();
+
+
+    if (!selectedDate)
+    {
+        toastr.warning(
+            "Please select a date."
+        );
+
+
+        return $.Deferred()
+            .reject()
+            .promise();
+    }
+
+
+    if (
+        customerCreditRequest &&
+        customerCreditRequest.readyState !== 4
+    )
+    {
+        customerCreditRequest.abort();
+    }
+
+
+    setCustomerCreditLoading(
+        true
+    );
+
+
+    customerCreditRequest =
+        $.ajax({
+
+            url:
+                "../AJAX/DailySummary/getCustomerCredit.php",
+
+            type:
+                "POST",
+
+            dataType:
+                "json",
+
+            data: {
+
+                date:
+                    selectedDate
+
+            },
+
+
+            success:
+                function (response)
+                {
+
+                    console.log(
+                        "Customer Credit:",
+                        response
+                    );
+
+
+                    if (
+                        response.status == 1 &&
+                        response.data
+                    )
+                    {
+                        renderCustomerCredit(
+                            response.data
+                        );
+                    }
+                    else
+                    {
+                        resetCustomerCredit();
+
+
+                        toastr.error(
+                            response.message ||
+                            "Unable to load customer and credit summary."
+                        );
+                    }
+
+                },
+
+
+            error:
+                function (
+                    xhr,
+                    status,
+                    error
+                )
+                {
+
+                    if (status === "abort")
+                    {
+                        return;
+                    }
+
+
+                    console.error(
+                        "Customer Credit Error:",
+                        error
+                    );
+
+
+                    console.error(
+                        xhr.responseText
+                    );
+
+
+                    resetCustomerCredit();
+
+
+                    toastr.error(
+                        "Something went wrong while loading customer and credit summary."
+                    );
+
+                },
+
+
+            complete:
+                function ()
+                {
+
+                    setCustomerCreditLoading(
+                        false
+                    );
+
+                }
+
+        });
+
+
+    return customerCreditRequest;
+}
+
+function renderCustomerCredit(data)
+{
+    $("#walk_in_sales").text(
+        Number(
+            data.walkInSales
+        ) || 0
+    );
+
+
+    $("#registered_customers").text(
+        Number(
+            data.registeredCustomers
+        ) || 0
+    );
+
+
+    $("#credit_given_today").text(
+        formatCurrency(
+            data.creditGivenToday
+        )
+    );
+
+
+    $("#credit_collected").text(
+        formatCurrency(
+            data.creditCollected
+        )
+    );
+
+
+    $("#outstanding_customer_credit").text(
+        formatCurrency(
+            data.outstandingCredit
+        )
+    );
+}
+
+function resetCustomerCredit()
+{
+    $("#walk_in_sales").text(
+        0
+    );
+
+
+    $("#registered_customers").text(
+        0
+    );
+
+
+    $("#credit_given_today").text(
+        formatCurrency(0)
+    );
+
+
+    $("#credit_collected").text(
+        formatCurrency(0)
+    );
+
+
+    $("#outstanding_customer_credit").text(
+        formatCurrency(0)
+    );
+}
+
+let additionalSummaryRequest = null;
+
+
+function setAdditionalSummaryLoading(isLoading)
+{
+    const $section =
+        $(".additional-summary-column");
+
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+
+    if (isLoading)
+    {
+        $section.addClass(
+            "is-loading"
+        );
+
+
+        if (
+            !$section.find(
+                ".additional-summary-loading-overlay"
+            ).length
+        )
+        {
+            $section.append(`
+
+                <div class="additional-summary-loading-overlay">
+
+                    <div class="additional-summary-loading-content">
+
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>
+                            Loading summary...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass(
+            "is-loading"
+        );
+
+
+        $section.find(
+            ".additional-summary-loading-overlay"
+        ).remove();
+    }
+}
+
+function getAdditionalSummary()
+{
+    let selectedDate =
+        $("#daily_summary_date").val();
+
+
+    if (!selectedDate)
+    {
+        toastr.warning(
+            "Please select a date."
+        );
+
+
+        return $.Deferred()
+            .reject()
+            .promise();
+    }
+
+
+    if (
+        additionalSummaryRequest &&
+        additionalSummaryRequest.readyState !== 4
+    )
+    {
+        additionalSummaryRequest.abort();
+    }
+
+
+    setAdditionalSummaryLoading(
+        true
+    );
+
+
+    additionalSummaryRequest =
+        $.ajax({
+
+            url:
+                "../AJAX/DailySummary/getAdditionalSummary.php",
+
+            type:
+                "POST",
+
+            dataType:
+                "json",
+
+            data: {
+                date: selectedDate
+            },
+
+
+            success:
+                function (response)
+                {
+
+                    console.log(
+                        "Additional Summary:",
+                        response
+                    );
+
+
+                    if (
+                        response.status == 1 &&
+                        response.data
+                    )
+                    {
+                        renderAdditionalSummary(
+                            response.data
+                        );
+                    }
+                    else
+                    {
+                        resetAdditionalSummary();
+
+
+                        toastr.error(
+                            response.message ||
+                            "Unable to load additional summary."
+                        );
+                    }
+
+                },
+
+
+            error:
+                function (
+                    xhr,
+                    status,
+                    error
+                )
+                {
+
+                    if (status === "abort")
+                    {
+                        return;
+                    }
+
+
+                    console.error(
+                        "Additional Summary Error:",
+                        error
+                    );
+
+
+                    console.error(
+                        xhr.responseText
+                    );
+
+
+                    resetAdditionalSummary();
+
+
+                    toastr.error(
+                        "Something went wrong while loading additional summary."
+                    );
+
+                },
+
+
+            complete:
+                function ()
+                {
+
+                    setAdditionalSummaryLoading(
+                        false
+                    );
+
+                }
+
+        });
+
+
+    return additionalSummaryRequest;
+}
+
+function renderAdditionalSummary(data)
+{
+    if (!data)
+    {
+        resetAdditionalSummary();
+        return;
+    }
+
+
+    // ==========================================
+    // Sales Returns
+    // ==========================================
+
+    if (data.salesReturns)
+    {
+        $("#sales_returns_amount").text(
+            formatCurrency(
+                data.salesReturns.amount
+            )
+        );
+
+
+        $("#sales_returns_count").text(
+            Number(
+                data.salesReturns.count
+            ) || 0
+        );
+    }
+    else
+    {
+        $("#sales_returns_amount").text(
+            formatCurrency(0)
+        );
+
+        $("#sales_returns_count").text(
+            0
+        );
+    }
+
+
+    // ==========================================
+    // Supplier Payments
+    // ==========================================
+
+    if (data.supplierPayments)
+    {
+        $("#supplier_payment_amount").text(
+            formatCurrency(
+                data.supplierPayments.amount
+            )
+        );
+
+
+        $("#supplier_payment_count").text(
+            Number(
+                data.supplierPayments.count
+            ) || 0
+        );
+    }
+    else
+    {
+        $("#supplier_payment_amount").text(
+            formatCurrency(0)
+        );
+
+        $("#supplier_payment_count").text(
+            0
+        );
+    }
+
+
+    // ==========================================
+    // Discounts Given
+    // ==========================================
+
+    if (data.discounts)
+    {
+        $("#discount_given_amount").text(
+            formatCurrency(
+                data.discounts.amount
+            )
+        );
+
+
+        $("#discount_percentage").text(
+            formatPercentage(
+                data.discounts.percentage
+            )
+        );
+    }
+    else
+    {
+        $("#discount_given_amount").text(
+            formatCurrency(0)
+        );
+
+        $("#discount_percentage").text(
+            "0%"
+        );
+    }
+}
+
+function resetAdditionalSummary()
+{
+    $("#sales_returns_amount").text(
+        formatCurrency(0)
+    );
+
+    $("#sales_returns_count").text(
+        0
+    );
+
+
+    $("#supplier_payment_amount").text(
+        formatCurrency(0)
+    );
+
+    $("#supplier_payment_count").text(
+        0
+    );
+
+
+    $("#discount_given_amount").text(
+        formatCurrency(0)
+    );
+
+    $("#discount_percentage").text(
+        "0%"
+    );
+}
+
 function setDailySummaryStatsLoading(
     isLoading
 )
@@ -713,6 +1305,9 @@ function updateSummaryPercentage(
             .removeClass(
                 "ti-arrow-down"
             )
+            .removeClass(
+                "ti-minus"
+            )
             .addClass(
                 "ti-arrow-up"
             );
@@ -748,6 +1343,9 @@ function updateSummaryPercentage(
         $icon
             .removeClass(
                 "ti-arrow-up"
+            )
+            .removeClass(
+                "ti-minus"
             )
             .addClass(
                 "ti-arrow-down"
@@ -786,7 +1384,7 @@ function updateSummaryPercentage(
                 "ti-arrow-down"
             )
             .addClass(
-                "ti-minus"
+                "ti-arrow-down"
             );
 
 
@@ -876,7 +1474,595 @@ const operationSummaryData = {
     }
 
 };
+function setTopSellingProductsLoading(isLoading)
+{
+    let $section =
+        $(".top-products-card");
 
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+
+    if (isLoading)
+    {
+        $section.addClass(
+            "is-loading"
+        );
+
+
+        if (
+            !$section.find(
+                ".top-products-loading-overlay"
+            ).length
+        )
+        {
+            $section.append(`
+
+                <div class="top-products-loading-overlay">
+
+                    <div class="top-products-loading-content">
+
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>
+                            Loading top products...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass(
+            "is-loading"
+        );
+
+
+        $section.find(
+            ".top-products-loading-overlay"
+        ).remove();
+    }
+}
+let topSellingProductsRequest = null;
+
+
+function getTopSellingProducts()
+{
+    let selectedDate =
+        $("#daily_summary_date").val();
+
+
+    if (!selectedDate)
+    {
+        toastr.warning(
+            "Please select a date."
+        );
+
+
+        return $.Deferred()
+            .reject()
+            .promise();
+    }
+
+
+    if (
+        topSellingProductsRequest &&
+        topSellingProductsRequest.readyState !== 4
+    )
+    {
+        topSellingProductsRequest.abort();
+    }
+
+
+    setTopSellingProductsLoading(
+        true
+    );
+
+
+    topSellingProductsRequest =
+        $.ajax({
+
+            url:
+                "../AJAX/DailySummary/getTopSellingProducts.php",
+
+            type:
+                "POST",
+
+            dataType:
+                "json",
+
+            data: {
+
+                date:
+                    selectedDate
+
+            },
+
+
+            success:
+                function (response)
+                {
+
+                    console.log(
+                        "Top Selling Products:",
+                        response
+                    );
+
+
+                    if (
+                        response.status == 1 &&
+                        response.data
+                    )
+                    {
+                        renderTopSellingProducts(
+                            response.data.products
+                        );
+                    }
+                    else
+                    {
+                        resetTopSellingProducts();
+
+
+                        toastr.error(
+                            response.message ||
+                            "Unable to load top selling products."
+                        );
+                    }
+
+                },
+
+
+            error:
+                function (
+                    xhr,
+                    status,
+                    error
+                )
+                {
+
+                    if (
+                        status === "abort"
+                    )
+                    {
+                        return;
+                    }
+
+
+                    console.error(
+                        "Top Selling Products Error:",
+                        error
+                    );
+
+
+                    console.error(
+                        xhr.responseText
+                    );
+
+
+                    resetTopSellingProducts();
+
+
+                    toastr.error(
+                        "Something went wrong while loading top selling products."
+                    );
+
+                },
+
+
+            complete:
+                function ()
+                {
+
+                    setTopSellingProductsLoading(
+                        false
+                    );
+
+                }
+
+        });
+
+
+    return topSellingProductsRequest;
+}
+function renderTopSellingProducts(products)
+{
+    const $tbody =
+        $("#top_products_body");
+
+
+    $tbody.empty();
+
+
+    if (
+        !Array.isArray(products) ||
+        products.length === 0
+    )
+    {
+        $tbody.html(`
+
+            <tr>
+
+                <td
+                    colspan="5"
+                    class="text-center text-muted py-4"
+                >
+
+                    No product sales
+                    for this date.
+
+                </td>
+
+            </tr>
+
+        `);
+
+
+        return;
+    }
+
+
+    products.forEach(
+        function (product, index)
+        {
+
+            const qty =
+                Number(
+                    product.qty
+                ) || 0;
+
+
+            const revenue =
+                Number(
+                    product.revenue
+                ) || 0;
+
+
+            const profit =
+                Number(
+                    product.profit
+                ) || 0;
+
+
+            const html = `
+
+                <tr>
+
+                    <td>
+                        ${index + 1}
+                    </td>
+
+
+                    <td class="product-name">
+
+                        ${escapeHtml(
+                            product.name
+                        )}
+
+                    </td>
+
+
+                    <td class="text-center">
+
+                        ${formatQty(qty)}
+
+                    </td>
+
+
+                    <td class="text-right">
+
+                        ${formatCurrency(
+                            revenue
+                        )}
+
+                    </td>
+
+
+                    <td class="text-right">
+
+                        ${formatCurrency(
+                            profit
+                        )}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+
+            $tbody.append(
+                html
+            );
+
+        }
+    );
+}
+function formatQty(qty)
+{
+    qty =
+        Number(qty) || 0;
+
+
+    return qty.toLocaleString(
+        "en-LK",
+        {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 3
+        }
+    );
+}
+function resetTopSellingProducts()
+{
+    $("#top_products_body").html(`
+
+        <tr>
+
+            <td
+                colspan="5"
+                class="text-center text-muted py-4"
+            >
+
+                No product sales
+                for this date.
+
+            </td>
+
+        </tr>
+
+    `);
+}
+function setInventoryActivityLoading(isLoading)
+{
+    let $section =
+        $(".inventory-activity-card");
+
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+
+    if (isLoading)
+    {
+        $section.addClass(
+            "is-loading"
+        );
+
+
+        if (
+            !$section.find(
+                ".inventory-activity-loading-overlay"
+            ).length
+        )
+        {
+            $section.append(`
+
+                <div class="inventory-activity-loading-overlay">
+
+                    <div class="inventory-activity-loading-content">
+
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>
+                            Loading inventory activity...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass(
+            "is-loading"
+        );
+
+
+        $section.find(
+            ".inventory-activity-loading-overlay"
+        ).remove();
+    }
+}
+
+let inventoryActivityRequest = null;
+
+
+function getInventoryActivity()
+{
+    let selectedDate =
+        $("#daily_summary_date").val();
+
+
+    if (!selectedDate)
+    {
+        toastr.warning(
+            "Please select a date."
+        );
+
+
+        return $.Deferred()
+            .reject()
+            .promise();
+    }
+
+
+    if (
+        inventoryActivityRequest &&
+        inventoryActivityRequest.readyState !== 4
+    )
+    {
+        inventoryActivityRequest.abort();
+    }
+
+
+    setInventoryActivityLoading(
+        true
+    );
+
+
+    inventoryActivityRequest =
+        $.ajax({
+
+            url:
+                "../AJAX/DailySummary/getInventoryActivity.php",
+
+            type:
+                "POST",
+
+            dataType:
+                "json",
+
+            data: {
+
+                date:
+                    selectedDate
+
+            },
+
+
+            success:
+                function (response)
+                {
+
+                    console.log(
+                        "Inventory Activity:",
+                        response
+                    );
+
+
+                    if (
+                        response.status == 1 &&
+                        response.data
+                    )
+                    {
+                        renderInventoryActivity(
+                            response.data
+                        );
+                    }
+                    else
+                    {
+                        resetInventoryActivity();
+
+
+                        toastr.error(
+                            response.message ||
+                            "Unable to load inventory activity."
+                        );
+                    }
+
+                },
+
+
+            error:
+                function (
+                    xhr,
+                    status,
+                    error
+                )
+                {
+
+                    if (status === "abort")
+                    {
+                        return;
+                    }
+
+
+                    console.error(
+                        "Inventory Activity Error:",
+                        error
+                    );
+
+
+                    console.error(
+                        xhr.responseText
+                    );
+
+
+                    resetInventoryActivity();
+
+
+                    toastr.error(
+                        "Something went wrong while loading inventory activity."
+                    );
+
+                },
+
+
+            complete:
+                function ()
+                {
+
+                    setInventoryActivityLoading(
+                        false
+                    );
+
+                }
+
+        });
+
+
+    return inventoryActivityRequest;
+}   
+
+function renderInventoryActivity(data)
+{
+    $("#inventory_items_sold").text(
+        Number(data.itemsSold) || 0
+    );
+
+
+    $("#inventory_grn_received").text(
+        Number(data.grnReceived) || 0
+    );
+
+
+    $("#inventory_low_stock").text(
+        Number(data.lowStock) || 0
+    );
+
+
+    $("#inventory_expiring_soon").text(
+        Number(data.expiringSoon) || 0
+    );
+
+
+    $("#inventory_stock_value").text(
+        formatCurrency(
+            data.stockValue
+        )
+    );
+}
+function resetInventoryActivity()
+{
+    $("#inventory_items_sold").text(0);
+
+    $("#inventory_grn_received").text(0);
+
+    $("#inventory_low_stock").text(0);
+
+    $("#inventory_expiring_soon").text(0);
+
+    $("#inventory_stock_value").text(
+        formatCurrency(0)
+    );
+}
 // =========================================================
 // Render Sales + Invoice Summary
 // =========================================================
@@ -1266,6 +2452,47 @@ function renderOperationSummary(data)
 
     }
 
+}
+function resetPaymentCollection()
+{
+    $("#payment_collection_total").text(
+        formatCurrency(0)
+    );
+
+
+    $("#payment_collection_list").html(`
+
+        <div class="text-muted py-3 text-center">
+
+            No payments collected
+            for this date.
+
+        </div>
+
+    `);
+}
+function getPaymentColorClass(color)
+{
+    switch (color)
+    {
+        case "green":
+            return "payment-bar-green";
+
+        case "blue":
+            return "payment-bar-blue";
+
+        case "purple":
+            return "payment-bar-purple";
+
+        case "orange":
+            return "payment-bar-orange";
+
+        case "red":
+            return "payment-bar-red";
+
+        default:
+            return "payment-bar-blue";
+    }
 }
 function renderPaymentCollection(data)
 {
@@ -1813,6 +3040,207 @@ function getInvoiceSummary()
 
     return invoiceSummaryRequest;
 }
+function setPaymentCollectionLoading(isLoading)
+{
+    let $section =
+        $(".payment-collection-card");
+
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+
+    if (isLoading)
+    {
+        $section.addClass(
+            "is-loading"
+        );
+
+
+        if (
+            !$section.find(
+                ".payment-collection-loading-overlay"
+            ).length
+        )
+        {
+            $section.append(`
+
+                <div class="payment-collection-loading-overlay">
+
+                    <div class="payment-collection-loading-content">
+
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>
+                            Loading payments...
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass(
+            "is-loading"
+        );
+
+
+        $section.find(
+            ".payment-collection-loading-overlay"
+        ).remove();
+    }
+}
+let paymentCollectionRequest = null;
+
+
+function getPaymentCollection()
+{
+    let selectedDate =
+        $("#daily_summary_date").val();
+
+
+    if (!selectedDate)
+    {
+        toastr.warning(
+            "Please select a date."
+        );
+
+
+        return $.Deferred()
+            .reject()
+            .promise();
+    }
+
+
+    // Cancel previous request
+    if (
+        paymentCollectionRequest &&
+        paymentCollectionRequest.readyState !== 4
+    )
+    {
+        paymentCollectionRequest.abort();
+    }
+
+
+    setPaymentCollectionLoading(
+        true
+    );
+
+
+    paymentCollectionRequest =
+        $.ajax({
+
+            url:
+                "../AJAX/DailySummary/getPaymentCollection.php",
+
+            type:
+                "POST",
+
+            dataType:
+                "json",
+
+            data: {
+
+                date:
+                    selectedDate
+
+            },
+
+
+            success:
+                function (response)
+                {
+
+                    console.log(
+                        "Payment Collection:",
+                        response
+                    );
+
+
+                    if (
+                        response.status == 1 &&
+                        response.data
+                    )
+                    {
+                        renderPaymentCollection(
+                            response.data
+                        );
+                    }
+                    else
+                    {
+                        resetPaymentCollection();
+
+
+                        toastr.error(
+                            response.message ||
+                            "Unable to load payment collection."
+                        );
+                    }
+
+                },
+
+
+            error:
+                function (
+                    xhr,
+                    status,
+                    error
+                )
+                {
+
+                    if (
+                        status === "abort"
+                    )
+                    {
+                        return;
+                    }
+
+
+                    console.error(
+                        "Payment Collection Error:",
+                        error
+                    );
+
+
+                    console.error(
+                        xhr.responseText
+                    );
+
+
+                    resetPaymentCollection();
+
+
+                    toastr.error(
+                        "Something went wrong while loading payment collection."
+                    );
+
+                },
+
+
+            complete:
+                function ()
+                {
+
+                    setPaymentCollectionLoading(
+                        false
+                    );
+
+                }
+
+        });
+
+
+    return paymentCollectionRequest;
+}
 function renderInvoiceSummary(data)
 {
 
@@ -1918,17 +3346,108 @@ function resetInvoiceSummary()
     $("#invoice_items_sold").text(0);
 
 }
+function getOrdinalSuffix(day)
+{
+    if (day >= 11 && day <= 13)
+    {
+        return "th";
+    }
+
+    switch (day % 10)
+    {
+        case 1:
+            return "st";
+
+        case 2:
+            return "nd";
+
+        case 3:
+            return "rd";
+
+        default:
+            return "th";
+    }
+}
+
+
+function updateTextDate()
+{
+    const dateValue =
+        $("#daily_summary_date").val();
+
+
+    if (!dateValue)
+    {
+        $("#summary_generated_date").html("");
+        return;
+    }
+
+
+    const date =
+        new Date(
+            dateValue + "T00:00:00"
+        );
+
+
+    const day =
+        date.getDate();
+
+
+    const month =
+        date.toLocaleDateString(
+            "en-GB",
+            {
+                month: "short"
+            }
+        );
+
+
+    const year =
+        date.getFullYear();
+
+
+    const suffix =
+        getOrdinalSuffix(day);
+
+
+    const formattedDate =
+        day +
+        "<sup>" +
+        suffix +
+        "</sup> " +
+        month +
+        " " +
+        year;
+
+
+    $("#summary_generated_date").html(
+        formattedDate
+    );
+}
 $(document).ready(function(){
     $("#headerCollapse2").trigger("click");
     getDailySummaryStats();
     getSalesPerformance();
     getInvoiceSummary();
+    getPaymentCollection();
+    getInventoryActivity();
+    getTopSellingProducts();
+    getCustomerCredit();
+    getAdditionalSummary();
+    updateTextDate();
     $(document).on("click", "#daily_summary_refresh", function ()
         {
+
 
             getDailySummaryStats();
             getSalesPerformance();
             getInvoiceSummary();
+            getPaymentCollection();
+            getInventoryActivity();
+            getTopSellingProducts();
+            getCustomerCredit();
+            getAdditionalSummary();
+            updateTextDate();
 
         }
     );
@@ -1951,6 +3470,21 @@ $(document).ready(function(){
                 return;
             }
 
+            // ==========================================
+            // Reset Date To Today
+            // ==========================================
+
+            const today =
+                new Date()
+                    .toLocaleDateString(
+                        "en-CA"
+                    );
+
+
+            $("#daily_summary_date").val(
+                today
+            );
+
 
             $btn.addClass(
                 "refresh-loading"
@@ -1971,7 +3505,13 @@ $(document).ready(function(){
             $.when(
                 getDailySummaryStats(),
                 getSalesPerformance(),
-                getInvoiceSummary()
+                getInvoiceSummary(),
+                getPaymentCollection(),
+                getInventoryActivity(),
+                getCustomerCredit(),
+                getAdditionalSummary(),
+                updateTextDate(),
+                getTopSellingProducts()
             )
             .always(
                 function ()
@@ -1989,77 +3529,7 @@ $(document).ready(function(){
             );
         }
     );
-    const dailySummaryData = {
-
-        averageBill: 2017,
-
-        invoiceSummary: {
-
-            completed: 142,
-
-            cashSales: 81,
-
-            creditSales: 19,
-
-            mixedPayments: 42,
-
-            itemsSold: 376
-        },
-
-        hourlySales: [
-
-            {
-                time: "8AM",
-                amount: 10000
-            },
-
-            {
-                time: "10AM",
-                amount: 17000
-            },
-
-            {
-                time: "12PM",
-                amount: 28000
-            },
-
-            {
-                time: "2PM",
-                amount: 24000
-            },
-
-            {
-                time: "4PM",
-                amount: 36000
-            },
-
-            {
-                time: "6PM",
-                amount: 46000
-            },
-
-            {
-                time: "8PM",
-                amount: 34000
-            },
-
-            {
-                time: "10PM",
-                amount: 17000
-            }
-
-        ]
-
-    };
 
 
-    // =====================================================
-    // Render Daily Summary
-    // =====================================================
-
-    renderDailySalesSummary(dailySummaryData);
-    renderOperationSummary(
-        operationSummaryData
-    );
 
 });

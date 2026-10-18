@@ -91,9 +91,7 @@ function getSalesSummary($db, $shopId, $date)
         an invoice contains multiple items.
     */
 
-    $sql = "
-
-        SELECT
+    $sql = "SELECT
 
             COALESCE(
                 SUM(h.NetAmount),

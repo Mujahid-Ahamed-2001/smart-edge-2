@@ -1,0 +1,7 @@
+[2026-10-05 17:00:01] UNCAUGHT EXCEPTION: Cannot modify header information - headers already sent by (output started at /var/www/vhosts/blinq.com.au/clients.blinq.com.au/bns-67eb3f2fa021b/ticket/cron-job/appointment.php:15) | File: /var/www/vhosts/blinq.com.au/clients.blinq.com.au/bns-67eb3f2fa021b/ticket/functions/sms.php | Line: 133
+#0 [internal function]: {closure}(2, 'Cannot modify h...', '/var/www/vhosts...', 133, Array)
+#1 /var/www/vhosts/blinq.com.au/clients.blinq.com.au/bns-67eb3f2fa021b/ticket/functions/sms.php(133): header('Content-Type: t...')
+#2 /var/www/vhosts/blinq.com.au/clients.blinq.com.au/bns-67eb3f2fa021b/ticket/functions/sms.php(28): clean_string('Reminder of you...')
+#3 /var/www/vhosts/blinq.com.au/clients.blinq.com.au/bns-67eb3f2fa021b/ticket/cron-job/appointment.php(220): send_sms('0404549028', '0437440101', 'Reminder of you...', 'Reminder of you...')
+#4 {main}
+----------------------------------------
