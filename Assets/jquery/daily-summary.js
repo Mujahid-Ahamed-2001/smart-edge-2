@@ -3384,7 +3384,7 @@ function updateTextDate()
 
 
     const date =
-        new Date(
+        new Date( 
             dateValue + "T00:00:00"
         );
 
