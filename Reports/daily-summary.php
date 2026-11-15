@@ -2,6 +2,7 @@
 include '../Includes/includes.php';
 include '../Includes/authcheck.php';
 $cashCounterEnabled = false;
+$error = !empty($_GET["error"]) ? $_GET["error"] : ""; 
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -53,6 +54,7 @@ $cashCounterEnabled = false;
 
                             <div class="head-heading">
                                 <h1>Daily Business Summary <button type="button" id="refresh"> <i class="ti ti-reload"></i> </button></h1> 
+                                <input type="hidden" name="error" id="error" value="<?=$error?>">
 
                                 <div class="head-breadcrumb">
                                     <a href="javascript:void(0)">Home</a>
@@ -1111,10 +1113,12 @@ $cashCounterEnabled = false;
 
                         <div class="day-closing-actions">
 
-                            <button
+                            <a
                                 type="button"
                                 class="day-summary-btn btn-print-summary"
                                 id="btn_print_daily_summary"
+                                href="../Print/daily-summary-<?= date('Y-m-d') ?>"
+                                target="_blank"
                             >
 
                                 <i class="ti ti-printer"></i>
@@ -1123,7 +1127,7 @@ $cashCounterEnabled = false;
                                     Print Summary
                                 </span>
 
-                            </button>
+                            </a>
 
 
                             <button
@@ -1152,7 +1156,7 @@ $cashCounterEnabled = false;
     <!-- footer Start  -->
     <?php include '../View/footer.php';?> 
     <script src="../Assets/js/chart2.js"></script>
-    <script src="../Assets/jquery/daily-summary.js?v=5"></script>
+    <script src="../Assets/jquery/daily-summary.js?v=6"></script>
     <!-- footer End  -->
 </body>
 </html>

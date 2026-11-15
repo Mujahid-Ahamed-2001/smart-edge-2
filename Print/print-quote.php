@@ -285,12 +285,17 @@ else
         $i = 1;
         foreach ($items_q as $item) {
                     $total = $item['original_price'] * $item['original_price'];
+                    $discount_td =number_format($item['discount_amount'], 2);
+                    if($item['discount_type'] == 1)
+                    {
+                        $discount_td = number_format($item['discount_amount'], 2) .' ('.number_format($item['discount_value'], 0).'%)';
+                    }
                     $html .='<tr>'
                             .'<td align="center" style="border-left: 1px solid #000; border-right: 1px solid #000;  width:50px;">'.$i++.'</td>'
                             .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:250px;"><strong>'.$item['ItemName'].'</strong><br>'.$item['item_name'].'</td>'
                             .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:50px;" align="center">'.$item['quantity'].'</td>'
                             .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:75px;" align="right">'.number_format($item['original_price'], 2).'</td>'
-                            .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:75px;" align="right">'.number_format($item['discount_value'], 2).'</td>'
+                            .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:75px;" align="right">'.$discount_td.'</td>'
                             .'<td style="border-left: 1px solid #000; border-right: 1px solid #000; width:75px;" align="right">'.number_format($item['total'], 2).'</td>'
                         .'</tr>';
                     $html .='<tr>'

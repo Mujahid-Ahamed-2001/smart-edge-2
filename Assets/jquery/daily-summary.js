@@ -3410,22 +3410,24 @@ function updateTextDate()
         getOrdinalSuffix(day);
 
 
-    const formattedDate =
-        day +
-        "<sup>" +
-        suffix +
-        "</sup> " +
-        month +
-        " " +
-        year;
+    const formattedDate = year + "<sup>" + suffix + "</sup> " + month + " " + day;
 
-
-    $("#summary_generated_date").html(
-        formattedDate
-    );
+    var href = "../Print/daily-summary-"+dateValue;
+    $("#summary_generated_date").html(formattedDate);
+    $("#btn_print_daily_summary").attr("href",href);
+}
+function checkError()
+{
+    const error = $("#error").val();
+    if(!error)
+    {
+        return
+    }
+    toastr.error(error, "Error");
 }
 $(document).ready(function(){
     $("#headerCollapse2").trigger("click");
+    checkError();
     getDailySummaryStats();
     getSalesPerformance();
     getInvoiceSummary();

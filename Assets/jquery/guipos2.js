@@ -687,25 +687,27 @@ function addToCart(product, inventory, discountType, discount) {
 
     var existingRow = $("body #cart").find(`#productid-${PDID}-${sellingPrice.replace(/\./g, '_')}`);
     // alert(existingRow.length);
-    if (existingRow.length > 0) {
-        var item_qty = existingRow.find("[name='qty[]']");
-        var totalQtyInput = existingRow.find("[name='avl_qty[]']");
-        var productType = existingRow.find("[name='productType[]']");
+    // if (existingRow.length > 0) {
+    //     var item_qty = existingRow.find("[name='qty[]']");
+    //     var totalQtyInput = existingRow.find("[name='avl_qty[]']");
+    //     var productType = existingRow.find("[name='productType[]']");
 
-        var currentQty = parseFloat(item_qty.val()) || 0;
-        var availableQty = parseFloat(totalQtyInput.val()) || 0;
-        var newQty = currentQty + 1;
+    //     var currentQty = parseFloat(item_qty.val()) || 0;
+    //     var availableQty = parseFloat(totalQtyInput.val()) || 0;
+    //     var newQty = currentQty + 1;
 
-        if (newQty > availableQty && is_minus==0 && productType=="P") {
-            alert("Quantity cannot be more than the available quantity.");
-        } else {
-            item_qty.val(newQty);
-            item_qty.trigger("change");
-        }
-    } else {
-        $("#cart").append(html);
-        $("body #qty-cartItem"+trCount).trigger("change");
-    }
+    //     if (newQty > availableQty && is_minus==0 && productType=="P") {
+    //         alert("Quantity cannot be more than the available quantity.");
+    //     } else {
+    //         item_qty.val(newQty);
+    //         item_qty.trigger("change");
+    //     }
+    // } else {
+    //     $("#cart").append(html);
+    //     $("body #qty-cartItem"+trCount).trigger("change");
+    // }
+    $("#cart").append(html);
+    $("body #qty-cartItem"+trCount).trigger("change");
     existingRow.css("background","#f5f5f5");
     existingRow.css("color","black");
     existingRow.find("input").css("color","black");

@@ -153,7 +153,7 @@
 .smart-dropdown-logo {
     width: 160px;
     height: 160px;
-    object-fit: cover;
+    object-fit: contain;
     margin-bottom: 10px;
     border-radius: 50%;
 }
