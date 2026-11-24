@@ -15,7 +15,7 @@ if(isset($_GET['condition']))
             $customer_email = isset($_POST['customer_email']) && !empty($_POST['customer_email']) ? $_POST['customer_email'] : "";
             $customer_address = isset($_POST['customer_address']) && !empty($_POST['customer_address']) ? $_POST['customer_address'] : "";
             $customer_dob = isset($_POST['customer_dob']) && !empty($_POST['customer_dob']) ? $_POST['customer_dob'] : "";
-            $customer_credit_limit = isset($_POST['customer_credit_limit']) && !empty($_POST['customer_credit_limit']) ? $_POST['customer_credit_limit'] : "75000";
+            $customer_credit_limit = isset($_POST['customer_credit_limit']) && !empty($_POST['customer_credit_limit']) ? $_POST['customer_credit_limit'] : "0";
             $customer_gender = isset($_POST['customer_gender']) ? $_POST['customer_gender'] : 1;
             $customer_status = isset($_POST['customer_status']) ? $_POST['customer_status'] : 0;
             $shop_id = isset($_SESSION['shop_id']) ? $_SESSION['shop_id'] : "1";
@@ -76,7 +76,7 @@ if(isset($_GET['condition']))
             $customer_email = isset($_POST['customer_email']) && !empty($_POST['customer_email']) ? $_POST['customer_email'] : "";
             $customer_address = isset($_POST['customer_address']) && !empty($_POST['customer_address']) ? $_POST['customer_address'] : "";
             $customer_dob = isset($_POST['customer_dob']) && !empty($_POST['customer_dob']) ? $_POST['customer_dob'] : "";
-            $customer_credit_limit = isset($_POST['customer_credit_limit']) && !empty($_POST['customer_credit_limit']) ? $_POST['customer_credit_limit'] : "75000";
+            $customer_credit_limit = isset($_POST['customer_credit_limit']) && !empty($_POST['customer_credit_limit']) ? $_POST['customer_credit_limit'] : "0";
             $customer_gender = isset($_POST['customer_gender']) ? $_POST['customer_gender'] : 1;
             $customer_status = isset($_POST['customer_status']) ? $_POST['customer_status'] : 0;
             $shop_id = isset($_SESSION['shop_id']) ? $_SESSION['shop_id'] : "1";

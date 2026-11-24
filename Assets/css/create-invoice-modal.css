@@ -1,0 +1,341 @@
+
+/* =========================================
+   CUSTOMER DETAILS SECTION
+========================================= */
+
+.customer-details-section {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: visible;
+    border: 1px solid #e9edf5;
+}
+
+/* Section Header */
+
+.customer-section-header {
+    min-height: 43px;
+    padding: 6px 14px;
+    background: #f0efff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px 12px 0 0;
+}
+
+.customer-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2522a5;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.customer-section-title i {
+    font-size: 20px;
+    color: #625bff;
+}
+
+/* Add Customer Button */
+
+.btn-add-customer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 14px;
+    min-height: 32px;
+    background: #ffffff;
+    border: 1px solid #625bff;
+    border-radius: 9px;
+    color: #5148ee;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-add-customer i {
+    font-size: 16px;
+}
+
+.btn-add-customer:hover {
+    background: #625bff;
+    color: #ffffff;
+}
+
+/* Fields Container */
+
+.customer-fields {
+    padding: 10px 14px 13px;
+}
+
+.customer-details-section .form-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #253047;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.customer-details-section .form-label.required::after {
+    content: " *";
+    color: #f04444;
+}
+
+/* Input Fields */
+
+.customer-details-section .form-control,
+.customer-details-section .form-select {
+    height: 35px;
+    border: 1px solid #d7dfed;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #35415a;
+    font-size: 12px;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+.customer-details-section .form-control:focus,
+.customer-details-section .form-select:focus {
+    border-color: #625bff;
+    box-shadow: 0 0 0 2px rgba(98, 91, 255, 0.08);
+}
+
+/* Read-only Customer Information */
+
+.customer-details-section .customer-info-input {
+    background-color: #f0f2f8;
+    color: #263247;
+    font-weight: 600;
+    cursor: default;
+}
+
+/* Select2 Styling */
+
+.customer-details-section .select2-container {
+    width: 100% !important;
+}
+
+.customer-details-section .select2-container--default
+.select2-selection--single {
+    height: 35px;
+    border: 1px solid #d7dfed;
+    border-radius: 8px;
+    background-color: #ffffff;
+}
+
+.customer-details-section .select2-container--default
+.select2-selection--single .select2-selection__rendered {
+    line-height: 33px;
+    padding-left: 12px;
+    font-size: 12px;
+    color: #35415a;
+}
+
+.customer-details-section .select2-container--default
+.select2-selection--single .select2-selection__arrow {
+    height: 33px;
+    right: 8px;
+}
+
+.customer-details-section .select2-container--default
+.select2-selection--single:focus {
+    border-color: #625bff;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+
+    .customer-section-header {
+        padding: 8px 10px;
+    }
+
+    .customer-fields {
+        padding: 12px 10px;
+    }
+
+    .customer-section-title {
+        font-size: 13px;
+    }
+
+    .btn-add-customer {
+        padding: 5px 9px;
+        font-size: 11px;
+    }
+
+}
+
+
+.customer-action-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.customer-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+    line-height: 1.4;
+}
+
+.customer-action-btn i {
+    font-size: 15px;
+}
+
+/* View Profile */
+.profile-btn {
+    color: #6546c7 !important;
+    background: #f4f0ff;
+    border: 1px solid #e4dcff;
+}
+
+.profile-btn:hover {
+    background: #6546c7;
+    border-color: #6546c7;
+    color: #fff !important;
+}
+
+/* Edit Customer */
+.edit-btn {
+    color: #495467 !important;
+    background: #f5f6f8;
+    border: 1px solid #e5e7eb;
+}
+
+.edit-btn:hover {
+    color: #6546c7 !important;
+    background: #f4f0ff;
+    border-color: #d9ceff;
+}
+
+.profile-arrow {
+    font-size: 12px !important;
+    opacity: 0.65;
+}
+
+
+
+/* =========================================
+   INVOICE DETAILS SECTION
+========================================= */
+
+.invoice-details-section {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: visible;
+    border: 1px solid #e9edf5;
+    margin-top: 15px;
+}
+
+/* Section Header */
+
+.invoice-section-header {
+    min-height: 43px;
+    padding: 6px 14px;
+    background: #f0efff;
+    display: flex;
+    align-items: center;
+    border-radius: 12px 12px 0 0;
+}
+
+.invoice-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2522a5;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.invoice-section-title i {
+    font-size: 20px;
+    color: #625bff;
+}
+
+/* Fields Container */
+
+.invoice-fields {
+    padding: 10px 14px 13px;
+}
+
+/* Labels */
+
+.invoice-details-section .form-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #253047;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.invoice-details-section .form-label.required::after {
+    content: " *";
+    color: #f04444;
+}
+
+/* Input Fields */
+
+.invoice-details-section .form-control,
+.invoice-details-section .form-select {
+    height: 35px;
+    border: 1px solid #d7dfed;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #35415a;
+    font-size: 12px;
+    background-color: #ffffff;
+    box-shadow: none;
+    transition: all 0.2s ease;
+}
+
+.invoice-details-section .form-control:focus,
+.invoice-details-section .form-select:focus {
+    border-color: #625bff;
+    box-shadow: 0 0 0 2px rgba(98, 91, 255, 0.08);
+    outline: none;
+}
+
+/* Placeholder */
+
+.invoice-details-section .form-control::placeholder {
+    color: #8993a8;
+    opacity: 1;
+}
+
+/* Date Input */
+
+.invoice-details-section input[type="date"] {
+    cursor: pointer;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+
+    .invoice-section-header {
+        padding: 8px 10px;
+    }
+
+    .invoice-fields {
+        padding: 12px 10px;
+    }
+
+    .invoice-section-title {
+        font-size: 13px;
+    }
+
+}

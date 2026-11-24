@@ -36,7 +36,19 @@ $prescription = $hasPrescription == 1 ? 1 : 0;
     .table>:not(caption)>*>* {
         padding: 10px;
     }
+    .closebtn
+    {
+        display: none;
+    }
     </style>
+    <script>
+        $(document).on("click", ".modal-btn-cancel" , function() {
+            console.log("clicked");
+            
+            parent.$("#modal").iziModal("close");
+            parent.$("#modal3").iziModal("close");
+        });
+    </script>
 </head>
 
 <body>
@@ -45,6 +57,10 @@ $prescription = $hasPrescription == 1 ? 1 : 0;
         <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
             data-sidebar-position="fixed" data-header-position="fixed">
             <!-- Sidebar Start -->
+             <button type="button" class="btn btn-danger modal-btn-cancel closebtn">
+                <i class="ti ti-x"></i>
+                Cancel
+            </button>
             <?php 
             if(isset($_GET['ref']) && $_GET['ref'] == 'guipos') {
                 ?>
@@ -52,6 +68,10 @@ $prescription = $hasPrescription == 1 ? 1 : 0;
                     .body-wrapper
                     {
                         margin-left: 0 !important;
+                    }
+                    .closebtn
+                    {
+                        display: block !important;
                     }
                 </style>
                 <?php

@@ -230,8 +230,6 @@ if($userType!=1)
               </li>
               <?php 
               }
-              if($shopObj->hasWholesaleShop($shop_id))
-              {
               ?>
               <li class="sidebar-item">
                 <a href="../Public/wholesale-invoice.php" class="sidebar-link sidebar-link2">
@@ -241,10 +239,6 @@ if($userType!=1)
                   <span class="hide-menu">Create Invoice</span>
                 </a>
               </li>
-              <?php 
-              }
-              ?>
-
               <?php //Sales Order
                 if($shopObj->hasWholesaleShop($shop_id))
                 {

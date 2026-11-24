@@ -10,7 +10,7 @@ function allCategory()
 
         var html="<option value=''>Main Category</option>";
         obj.forEach(function(item) {
-            html += `<option value='${item.CTID}' ${selected == item.CTID ? "selected" : ""}>${item.CategoryNo} - ${item.CategoryName} </option>`;
+            html += `<option value='${item.CTID}' ${selected == item.CTID ? "selected" : ""}> ${item.CategoryName} </option>`;
         });
         $("#main-cat").html(html)
     });
@@ -69,7 +69,7 @@ function subcat()
 
             var html="<option value=''>Sub Category</option>";
             obj.forEach(function(item) {
-                html += `<option value='${item.SCID}' ${selected == item.SCID ? "selected" : ""}>${item.SubCatNo} - ${item.SubCatName} </option>`;
+                html += `<option value='${item.SCID}' ${selected == item.SCID ? "selected" : ""}>${item.SubCatName} </option>`;
             });
             $("#subcat").html(html)
         });

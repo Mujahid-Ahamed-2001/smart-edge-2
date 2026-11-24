@@ -181,7 +181,6 @@ include '../Includes/authcheck.php';
     $(document).ready(function(){
       $("#headerCollapse2").trigger("click");
     })
-    $("#headerCollapse2").trigger("click");
   </script>
   <?php 
   include "../View/footer.php";

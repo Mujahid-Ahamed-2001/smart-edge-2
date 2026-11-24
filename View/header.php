@@ -43,24 +43,41 @@
 
             <div class="dropdown-menu modern-dropdown">
               <?php 
-                if($shopObj->hasRetailShop($shop_id))
+                if(!empty($userType) && $userType==1)
                 {
                   ?>
                   <a href="../Public/gui-pos.php" class="d-flex align-items-center gap-2 dropdown-item" style="padding:5px 16px !important;">
                     <i class="ti ti-receipt"></i>
                     <p class="mb-0" style="font-size:12px;">Retail Invoice</p>
-                  </a>
+                  </a>     
+                  <a href="../View/modals/add-new-wholesaleinvoice.php?condition=new&ref=header" class="d-flex align-items-center gap-2 dropdown-item open-modal2" style="padding:5px 16px !important;">
+                    <i class="ti ti-receipt"></i>
+                    <p class="mb-0" style="font-size:12px;">Wholesale Invoice</p>
+                  </a>             
                   <?php
                 }
                 else
                 {
-                  ?>
-                  <a href="../Public/wholesale-invoice.php" class="d-flex align-items-center gap-2 dropdown-item" style="padding:5px 16px !important;">
-                    <i class="ti ti-receipt"></i>
-                    <p class="mb-0" style="font-size:12px;">Wholesale Invoice</p>
-                  </a>
-                  <?php
+                  if($shopObj->hasRetailShop($shop_id))
+                  {
+                    ?>
+                    <a href="../Public/gui-pos.php" class="d-flex align-items-center gap-2 dropdown-item" style="padding:5px 16px !important;">
+                      <i class="ti ti-receipt"></i>
+                      <p class="mb-0" style="font-size:12px;">Retail Invoice</p>
+                    </a>
+                    <?php
+                  }
+                  else
+                  {
+                    ?>
+                    <a href="../View/modals/add-new-wholesaleinvoice.php?condition=new&ref=header" class="d-flex align-items-center gap-2 dropdown-item open-modal2" style="padding:5px 16px !important;">
+                      <i class="ti ti-receipt"></i>
+                      <p class="mb-0" style="font-size:12px;">Create Wholesale Invoice</p>
+                    </a>
+                    <?php
+                  }  
                 }
+                
                 if($shopObj->hascounter($shop_id)==1)
                   {
                     $counterObj = new Counter();

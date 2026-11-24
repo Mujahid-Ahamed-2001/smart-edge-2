@@ -286,10 +286,14 @@ else if($condition=="edit")
                                 const SellingPrice              = response.products.SellingPrice;
                                 var title = $(".modal-form-title").text();
                                 title = title+" - "+ProductNo;
-                                $("#cmb_category").val(CTID).trigger("change");
-                                subcat2().always(function(){
-                                    $("#cmb_subcategory").val(Subcategories_SCID).trigger("change");    
-                                })
+                                allCategory().then(function(){
+                                    $("#cmb_category").val(CTID).trigger("change");    
+                                    subcat2().always(function(){
+                                        $("#cmb_subcategory").val(Subcategories_SCID).trigger("change");    
+                                    });
+                                });
+                                
+                                
                                 $("#barcode").val(Barcode).trigger("change");
                                 $("#prod_name").val(ItemName).trigger("change");
                                 $("#prod_description").val(ProdDescription).trigger("change");
@@ -1067,7 +1071,7 @@ function allCategory()
 
         var html="<option value='' selected>Main Category</option>";
         obj.forEach(function(item) {
-            html += `<option value='${item.CTID}' ${selected == item.CTID ? "selected" : ""}>${item.CategoryNo} - ${item.CategoryName} </option>`;
+            html += `<option value='${item.CTID}' ${selected == item.CTID ? "selected" : ""}>${item.CategoryName} </option>`;
         });
         $("#cmb_category").html(html);
         $("#cmb_subcategory").html("");
@@ -1096,7 +1100,7 @@ function subcat2()
 
             var html="<option value=''>Sub Category</option>";
             obj.forEach(function(item) {
-                html += `<option value='${item.SCID}' ${selected == item.SCID ? "selected" : ""}>${item.SubCatNo} - ${item.SubCatName} </option>`;
+                html += `<option value='${item.SCID}' ${selected == item.SCID ? "selected" : ""}>${item.SubCatName}</option>`;
             });
             $("#cmb_subcategory").html(html);
         });

@@ -693,46 +693,42 @@ if(isset($_GET["query"]) && !empty($_GET["query"]))
             }
         }
 
+        
         /*
         * ---------------------------------------------------------
-        * UPDATE PRODUCT IMAGE SEPARATELY
+        * UPDATE PRODUCT IMAGE
         * ---------------------------------------------------------
         */
-        if (isset($_FILES["prod_image"]) && $_FILES["prod_image"]["error"] !== UPLOAD_ERR_NO_FILE ) 
-        {
+
+        if (
+            isset($_FILES["prod_image"]) &&
+            $_FILES["prod_image"]["error"] !== UPLOAD_ERR_NO_FILE
+        ) {
             $uploadedImage = $_FILES["prod_image"];
-            /*
-            * Check for PHP upload errors.
-            */
+            $oldImageResult = false;
             if ($uploadedImage["error"] !== UPLOAD_ERR_OK) {
+
                 $alerts[] = [
-                    "type"    => "error",
+                    "type" => "error",
                     "section" => "image",
                     "message" => "Product image upload failed"
                 ];
-            } 
-            else 
-            {
-                $maxImageSize = 5 * 1024 * 1024; 
-                /*
-                * Validate the file size. 5MB
-                */
-                if ((int)$uploadedImage["size"] > $maxImageSize) 
-                {
+
+            } else {
+
+                $maxImageSize = 5 * 1024 * 1024;
+
+                if ((int)$uploadedImage["size"] > $maxImageSize) {
+
                     $alerts[] = [
-                        "type"    => "error",
+                        "type" => "error",
                         "section" => "image",
                         "message" => "Product image must be 5 MB or smaller"
                     ];
-                } 
-                else 
-                {
-                    /*
-                    * Validate the actual MIME type instead of trusting
-                    * the extension provided by the browser.
-                    */
-                    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
 
+                } else {
+
+                    $fileInfo = new finfo(FILEINFO_MIME_TYPE);
                     $mimeType = $fileInfo->file($uploadedImage["tmp_name"]);
 
                     $allowedImageTypes = [
@@ -741,188 +737,151 @@ if(isset($_GET["query"]) && !empty($_GET["query"]))
                         "image/webp" => "webp"
                     ];
 
-                    if (!isset($allowedImageTypes[$mimeType])) 
-                    {
+                    if (!isset($allowedImageTypes[$mimeType])) {
+
                         $alerts[] = [
-                            "type"    => "error",
+                            "type" => "error",
                             "section" => "image",
                             "message" => "Only JPG, PNG and WEBP images are allowed"
                         ];
-                    } 
-                    else 
-                    {
+
+                    } else {
+
                         $fileExtension = $allowedImageTypes[$mimeType];
 
+                        // $prod_image_name = $commObj->createCount("PI", $PDID);
+                        // $newProductImage = $prod_image_name . "." . $fileExtension;
                         /*
-                        * Rename the image using the product ID.
-                        *
-                        * Examples:
-                        * 25.jpg
-                        * 25.png
-                        * 25.webp
+                        * Generate unique image filename.
                         */
-                        $prod_image_name = $commObj->createCount("PI", $PDID);
-                        $newProductImage = $prod_image_name . "." . $fileExtension;
 
-                        /*
-                        * Adjust this path if the AJAX PHP file is located
-                        * at a different directory level.
-                        */
+                        // Product code
+                        $productCode = $ProductNo;
+
+                        // Generate unique random code
+                        $uniqueCode = bin2hex(random_bytes(12));
+
+                        // Final image filename
+                        $newProductImage = $productCode . "_" . $uniqueCode . "." . $fileExtension;
+
                         $targetDirectory = __DIR__ . "/../Assets/Images/prod_images/";
 
                         $targetFilePath = $targetDirectory . $newProductImage;
 
-                        /*
-                        * Ensure the product image directory exists.
-                        */
                         if (!is_dir($targetDirectory)) {
+
                             $alerts[] = [
-                                "type"    => "error",
+                                "type" => "error",
                                 "section" => "image",
                                 "message" => "Product image directory was not found"
                             ];
+
                         } elseif (!is_writable($targetDirectory)) {
+
                             $alerts[] = [
-                                "type"    => "error",
+                                "type" => "error",
                                 "section" => "image",
                                 "message" => "Product image directory is not writable"
                             ];
+
                         } else {
+
                             /*
-                            * Upload to a temporary filename first.
-                            * This protects the existing image if the upload fails.
+                            * Upload new image to temporary location.
                             */
-                            $temporaryFileName = "temp_product_" . $PDID . "_" . uniqid() . "." . $fileExtension;
 
-                            $temporaryFilePath = $targetDirectory . $temporaryFileName;
+                            $temporaryFilePath = $targetDirectory .
+                                "temp_product_" . $PDID . "_" . uniqid() . "." . $fileExtension;
 
-                            $imageMoved = move_uploaded_file($uploadedImage["tmp_name"], $temporaryFilePath);
+                            if (!move_uploaded_file(
+                                $uploadedImage["tmp_name"],
+                                $temporaryFilePath
+                            )) {
 
-                            if (!$imageMoved) {
                                 $alerts[] = [
-                                    "type"    => "error",
+                                    "type" => "error",
                                     "section" => "image",
                                     "message" => "Product image could not be uploaded"
                                 ];
+
                             } else {
+
                                 /*
-                                * Store a temporary backup when the old image
-                                * and new image have the same filename.
+                                * Move temporary image to final location.
                                 */
-                                $oldImagePath = "";
 
-                                if ($oldProductImage !== "") {
-                                    $oldImagePath =
-                                        $targetDirectory .
-                                        basename($oldProductImage);
-                                }
+                                if (!rename($temporaryFilePath, $targetFilePath)) {
 
-                                $backupImagePath = "";
+                                    @unlink($temporaryFilePath);
 
-                                if ($oldImagePath !== "" && is_file($oldImagePath)
-                                ) {
-                                    $backupImagePath = $targetDirectory . "backup_" . $PDID . "_" . uniqid() . "_" . basename($oldProductImage);
+                                    $alerts[] = [
+                                        "type" => "error",
+                                        "section" => "image",
+                                        "message" => "New product image could not be saved"
+                                    ];
 
-                                    if (!rename( $oldImagePath, $backupImagePath )) 
-                                    {
-                                        @unlink($temporaryFilePath);
+                                } else {
 
-                                        $alerts[] = [
-                                            "type"    => "error",
-                                            "section" => "image",
-                                            "message" => "Existing product image could not be prepared for replacement"
-                                        ];
-
-                                        $temporaryFilePath = "";
-                                    }
-                                }
-
-                                if ( $temporaryFilePath !== "" && is_file($temporaryFilePath) ) 
-                                {
                                     /*
-                                    * Move the uploaded image to its final name.
+                                    * Update database with new image name.
                                     */
-                                    $finalImageMoved = rename( $temporaryFilePath, $targetFilePath );
 
-                                    if (!$finalImageMoved) 
-                                    {
+                                    $imageDatabaseUpdate = $dbObj->updateData(
+                                        "products",
+                                        [
+                                            "ProdImage" => $newProductImage
+                                        ],
+                                        [
+                                            "PDID" => $PDID
+                                        ]
+                                    );
+
+                                    if ($imageDatabaseUpdate === false) {
+
                                         /*
-                                        * Restore the old image if available.
+                                        * Database update failed.
+                                        * Delete new image.
+                                        * Keep old image.
                                         */
-                                        if ( $backupImagePath !== "" && is_file($backupImagePath)) 
-                                        {
-                                            rename(
-                                                $backupImagePath,
-                                                $oldImagePath
-                                            );
-                                        }
 
-                                        @unlink($temporaryFilePath);
+                                        @unlink($targetFilePath);
 
                                         $alerts[] = [
-                                            "type"    => "error",
+                                            "type" => "error",
                                             "section" => "image",
-                                            "message" => "New product image could not be saved"
+                                            "message" => "Image uploaded, but product image record could not be updated"
                                         ];
-                                    } 
-                                    else 
-                                    {
+
+                                    } else {
+
                                         /*
-                                        * Update only the product image field.
+                                        * Database updated successfully.
+                                        * Now delete old product image.
                                         */
-                                        $imageDatabaseUpdate = $dbObj->updateData("products",
-                                                [
-                                                    "ProdImage" =>
-                                                        $newProductImage
-                                                ],
-                                                [
-                                                    "PDID" => $PDID
-                                                ]
-                                            );
 
-                                        if ($imageDatabaseUpdate === false) 
-                                        {
-                                            /*
-                                            * Database failed:
-                                            * remove the new image and restore
-                                            * the previous one.
-                                            */
-                                            if (is_file($targetFilePath)) 
-                                            {
-                                                @unlink($targetFilePath);
+                                        if (
+                                            $oldProductImage !== "" &&
+                                            $oldProductImage !== $newProductImage
+                                        ) {
+
+                                            $oldImagePath = $targetDirectory .
+                                                basename($oldProductImage);
+
+                                            if (is_file($oldImagePath)) {
+                                                
+                                                if(@unlink($oldImagePath))
+                                                {
+                                                    $oldImageResult = true;
+                                                }
                                             }
-
-                                            if ($backupImagePath !== "" && is_file($backupImagePath)) 
-                                            {
-                                                rename(
-                                                    $backupImagePath,
-                                                    $oldImagePath
-                                                );
-                                            }
-
-                                            $alerts[] = [
-                                                "type"    => "error",
-                                                "section" => "image",
-                                                "message" => "Image uploaded, but the product image record could not be updated"
-                                            ];
-                                        } 
-                                        else 
-                                        {
-                                            /*
-                                            * Everything succeeded.
-                                            * Permanently delete the old image backup.
-                                            */
-                                            if ($backupImagePath !== "" &&is_file($backupImagePath)) 
-                                            {
-                                                @unlink($backupImagePath);
-                                            }
-
-                                            $alerts[] = [
-                                                "type"    => "success",
-                                                "section" => "image",
-                                                "message" => "Product image updated successfully"
-                                            ];
                                         }
+
+                                        $alerts[] = [
+                                            "type" => "success",
+                                            "section" => "image",
+                                            "oldImageResult" => $oldImageResult,
+                                            "message" => "Product image updated successfully"
+                                        ];
                                     }
                                 }
                             }
@@ -931,6 +890,7 @@ if(isset($_GET["query"]) && !empty($_GET["query"]))
                 }
             }
         }
+
 
 
         /*

@@ -223,6 +223,7 @@ else if($condition=="edit")
         parent.toastr.error("Customer ID Not Found", "Error");
         setTimeout(function () {
             parent.$("#modal").iziModal("close");
+            parent.$("#modal3").iziModal("close");
         }, 300);    
         </script>
         <?php
@@ -397,10 +398,12 @@ else if($condition=="edit")
 
                         // Optional
                         setTimeout(() => {
-                            parent.$("#modal").iziModal("close");
+                            
+                            // parent.$("#modal3").iziModal("close");
                             if(ref=="customerlist")
                             {
                                 parent.fetchcustomrData();    
+                                parent.$("#modal").iziModal("close");
                             }
                             else if(ref=="create-quote")
                             {
@@ -420,6 +423,7 @@ else if($condition=="edit")
                                 }
 
                                 parent.customerChange(string);
+                                parent.$("#modal").iziModal("close");
                             }   
                             else if(ref=="create-quote2")
                             {
@@ -449,6 +453,7 @@ else if($condition=="edit")
                                 var string = CustName + " - " + country_code + CustContact;
                                 parent.setPredefinedCustomer(CTID, string);
                                 parent.customerChange(data);
+                                parent.$("#modal").iziModal("close");
                             }   
                             else if(ref=="guipos")
                             {
@@ -457,8 +462,49 @@ else if($condition=="edit")
                                 var CustContact = response.customer[0].CustContact;
                                 var country_code = response.customer[0].country_code;
                                 var string = CustName + " - " + country_code + CustContact;
-                                parent.setPredefinedCustomer(CTID, string);;
-                            }   
+                                parent.setPredefinedCustomer(CTID, string);
+                                parent.$("#modal").iziModal("close");
+                            } 
+                            
+                            else if (ref == "createInvoice") {
+
+                                var customer = response.customer[0];
+
+                                var CTID = customer.CTID;
+                                var CustName = customer.CustName;
+                                var CustContact = customer.CustContact;
+                                var country_code = customer.country_code;
+
+                                var customerText = CustName + " - " + country_code + CustContact;
+
+                                // Get the Wholesale Invoice iframe
+                                var invoiceFrame = parent.$("#modal2").find("iframe")[0];
+
+                                if (invoiceFrame && invoiceFrame.contentWindow) {
+
+                                    // Call the function inside the invoice modal
+                                    invoiceFrame.contentWindow.setPredefinedCustomer(
+                                        CTID,
+                                        customerText
+                                    );
+
+                                    // Close customer creation modal
+                                    parent.$("#modal3").iziModal("close");
+
+                                } else {
+
+                                    parent.toastr.error(
+                                        "Unable to access the invoice window.",
+                                        "Error"
+                                    );
+
+                                }
+                            }
+                            else
+                            {
+                                parent.$("#modal").iziModal("close");
+                            }
+
                         }, 300);
                         
                     }
@@ -487,6 +533,7 @@ else if($condition=="edit")
             $(".customer-btn-cancel").on("click", function(e){
                 e.preventDefault();
                 parent.$("#modal").iziModal("close");
+                parent.$("#modal3").iziModal("close");
             });
             $('#country_code').select2({
                 dropdownParent: $('body'),
@@ -512,6 +559,7 @@ else if($condition=="edit")
                         {
                             parent.toastr.error("customer ID Not Found", "Error");
                             parent.$("#modal").iziModal("close");
+                            parent.$("modal2").iziModal("close");
                             return;
                         }
                         var CTID = response[0].CTID;             

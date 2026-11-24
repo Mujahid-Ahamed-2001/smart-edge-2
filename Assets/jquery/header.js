@@ -16,8 +16,28 @@ function openModal2(url, title = "Modal"){
   });
   $("#modal2").iziModal('open');
 }
+function openModal3(url, title = "Modal"){
+  $("#modal3").iziModal('destroy');
+  $("#modal3").iziModal({
+      width: "75%",
+      overlayClose: true,
+      iframe: true,
+      iframeURL: url,
+      fullscreen: true,
+      openFullscreen: false,
+      borderBottom: false,
+      borderRadius:"10px",
+      overlayColor: 'rgba(0, 0, 0, 0.8)',
+      responsive: true,
+      // iframeHeight: "75vh"
+      iframeHeight: window.innerHeight * 0.8
+  });
+  $("#modal3").iziModal('open');
+}
 $(document).ready(function(){
   var html = '<div id="modal2"></div>';
+  $("#modern-header").prepend(html);
+  var html = '<div id="modal3"></div>';
   $("#modern-header").prepend(html);
   $(document).on('click', '.open-modal2', function (e) {
       e.preventDefault();
@@ -25,6 +45,20 @@ $(document).ready(function(){
       let title = $(this).data('title') || 'Company';
       openModal2(url,title);
     });
+  
+    // Use delegated event handling for both static and dynamic links
+    $(document).on("click", ".modal3-open", function (e) {
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        let url = $(this).attr("href");
+        let title = $(this).data("title") || "Company";
+
+        parent.openModal3(url, title);
+
+    });
+
   $(".ellipsis ").each(function(){
     var text = $(this).text();
     $(this).attr("title", text);
