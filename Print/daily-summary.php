@@ -250,6 +250,8 @@ try
     $topProducts = fetchDailySummaryEndpoint($baseUrl, 'getTopSellingProducts.php', $selectedDate, $sessionName, $sessionId);
     $customerCredit = fetchDailySummaryEndpoint($baseUrl, 'getCustomerCredit.php', $selectedDate, $sessionName, $sessionId);
     $additional = fetchDailySummaryEndpoint($baseUrl, 'getAdditionalSummary.php', $selectedDate, $sessionName, $sessionId);
+    $expenseSummary = fetchDailySummaryEndpoint($baseUrl, 'getExpenseSummary.php', $selectedDate, $sessionName, $sessionId);
+    $cashCounterSummary = fetchDailySummaryEndpoint($baseUrl, 'getCashCounterSummary.php', $selectedDate, $sessionName,$sessionId);
 }
 catch (Throwable $e)
 {
@@ -723,6 +725,671 @@ else
 
 $html .= '
 </table>
+';
+
+$pdf->writeHTML(
+    $html,
+    true,
+    false,
+    true,
+    false,
+    ''
+);
+
+// =========================================================
+// Cash Counter Summary - Page 2
+// =========================================================
+
+$cashCounters = isset($cashCounterSummary['counters']) &&
+    is_array($cashCounterSummary['counters'])
+        ? $cashCounterSummary['counters']
+        : array();
+
+$cashTotals = isset($cashCounterSummary['totals']) &&
+    is_array($cashCounterSummary['totals'])
+        ? $cashCounterSummary['totals']
+        : array();
+
+if (count($cashCounters) > 0)
+{
+    $cashHtml = '
+
+    <br><br>
+
+    <table cellpadding="5" cellspacing="0" border="0" width="100%">
+
+        <tr>
+            <td>
+                <strong style="font-size:13px;color:#101828;">
+                    Cash Counter Summary
+                </strong>
+
+                <span style="font-size:8px;color:#667085;">
+                    - Daily cash position across all counters
+                </span>
+            </td>
+
+            <td align="right">
+                <span style="font-size:8px;color:#6941C6;">
+                    ' . count($cashCounters) . ' Counters
+                </span>
+            </td>
+        </tr>
+
+    </table>
+
+    <br>
+
+    <!-- Combined Overview -->
+
+    <table cellpadding="7" cellspacing="3" border="0" width="100%">
+
+        <tr>
+
+            <td width="25%" bgcolor="#F8F9FC"
+                style="border:1px solid #EAECF0;">
+
+                <span style="font-size:8px;color:#667085;">
+                    OPENING CASH
+                </span>
+
+                <br>
+
+                <strong style="font-size:12px;color:#101828;">
+                    ' . money($cashTotals['openingCash'] ?? 0) . '
+                </strong>
+
+            </td>
+
+            <td width="25%" bgcolor="#F8F9FC"
+                style="border:1px solid #EAECF0;">
+
+                <span style="font-size:8px;color:#667085;">
+                    CASH SALES
+                </span>
+
+                <br>
+
+                <strong style="font-size:12px;color:#027A48;">
+                    ' . money($cashTotals['cashSales'] ?? 0) . '
+                </strong>
+
+            </td>
+
+            <td width="25%" bgcolor="#F8F9FC"
+                style="border:1px solid #EAECF0;">
+
+                <span style="font-size:8px;color:#667085;">
+                    CASH EXPENSES
+                </span>
+
+                <br>
+
+                <strong style="font-size:12px;color:#B42318;">
+                    ' . money($cashTotals['cashExpenses'] ?? 0) . '
+                </strong>
+
+            </td>
+
+            <td width="25%" bgcolor="#F8F9FC"
+                style="border:1px solid #EAECF0;">
+
+                <span style="font-size:8px;color:#667085;">
+                    CASH REFUNDS
+                </span>
+
+                <br>
+
+                <strong style="font-size:12px;color:#B54708;">
+                    ' . money($cashTotals['cashRefunds'] ?? 0) . '
+                </strong>
+
+            </td>
+
+        </tr>
+
+    </table>
+
+    <br>
+
+    <!-- Individual Counter Details -->
+
+    <table cellpadding="5" cellspacing="0" border="1"
+           width="100%" style="border-color:#EAECF0;">
+
+        <tr bgcolor="#F2F4F7">
+
+            <th width="13%"><strong>Counter</strong></th>
+            <th width="12%"><strong>Time</strong></th>
+            <th width="11%" align="right"><strong>Opening</strong></th>
+            <th width="11%" align="right"><strong>Sales</strong></th>
+            <th width="11%" align="right"><strong>Expenses</strong></th>
+            <th width="11%" align="right"><strong>Refunds</strong></th>
+            <th width="11%" align="right"><strong>Expected</strong></th>
+            <th width="10%" align="right"><strong>Physical</strong></th>
+            <th width="10%" align="right"><strong>Difference</strong></th>
+
+        </tr>';
+
+    foreach ($cashCounters as $counter)
+    {
+        $counterName = $counter['counterName'] ?? 'Counter';
+
+        $userName = $counter['userName'] ?? '';
+
+        $startTime = $counter['startTime'] ?? '';
+
+        $endTime = $counter['endTime'] ?? '';
+
+        $timeRange = $startTime !== ''
+            ? $startTime . ($endTime !== '' ? ' - ' . $endTime : ' - Open')
+            : 'N/A';
+
+        $physicalClosing = $counter['physicalClosing'] ?? null;
+
+        $difference = $counter['difference'] ?? null;
+
+        $differenceColor = '#667085';
+
+        if ($difference !== null)
+        {
+            $differenceColor = (float)$difference < 0
+                ? '#B42318'
+                : ((float)$difference > 0 ? '#027A48' : '#667085');
+        }
+
+        $cashHtml .= '
+
+        <tr>
+
+            <td>
+                <strong>' . escapePdfHtml($counterName) . '</strong>
+                <br>
+                <span style="font-size:7px;color:#667085;">
+                    ' . escapePdfHtml($userName) . '
+                </span>
+            </td>
+
+            <td style="font-size:7px;">
+                ' . escapePdfHtml($timeRange) . '
+            </td>
+
+            <td align="right">
+                ' . money($counter['openingCash'] ?? 0) . '
+            </td>
+
+            <td align="right">
+                ' . money($counter['cashSales'] ?? 0) . '
+            </td>
+
+            <td align="right">
+                ' . money($counter['cashExpenses'] ?? 0) . '
+            </td>
+
+            <td align="right">
+                ' . money($counter['cashRefunds'] ?? 0) . '
+            </td>
+
+            <td align="right">
+                <strong>' . money($counter['systemCash'] ?? 0) . '</strong>
+            </td>
+
+            <td align="right">
+                ' . ($physicalClosing !== null
+                    ? money($physicalClosing)
+                    : 'Not closed') . '
+            </td>
+
+            <td align="right">
+                <strong style="color:' . $differenceColor . ';">
+                    ' . ($difference !== null
+                        ? money($difference)
+                        : 'Pending') . '
+                </strong>
+            </td>
+
+        </tr>';
+    }
+
+    $cashHtml .= '
+
+    </table>
+
+    <br>
+
+    <!-- Combined Closing Summary -->
+
+    <table cellpadding="6" cellspacing="0" border="0" width="100%"
+           bgcolor="#F8F9FC">
+
+        <tr>
+
+            <td width="33%">
+                <span style="font-size:8px;color:#667085;">
+                    EXPECTED CLOSING CASH
+                </span>
+
+                <br>
+
+                <strong style="font-size:11px;color:#175CD3;">
+                    ' . money($cashTotals['systemCash'] ?? 0) . '
+                </strong>
+            </td>
+
+            <td width="33%">
+                <span style="font-size:8px;color:#667085;">
+                    PHYSICAL CLOSING CASH
+                </span>
+
+                <br>
+
+                <strong style="font-size:11px;color:#101828;">
+                    ' . (
+                        ($cashTotals['physicalClosing'] ?? null) !== null
+                            ? money($cashTotals['physicalClosing'])
+                            : 'Not fully closed'
+                    ) . '
+                </strong>
+            </td>
+
+            <td width="34%">
+                <span style="font-size:8px;color:#667085;">
+                    OVERALL DIFFERENCE
+                </span>
+
+                <br>
+
+                <strong style="font-size:11px;color:' .
+                    (
+                        ($cashTotals['difference'] ?? null) !== null &&
+                        (float)$cashTotals['difference'] < 0
+                            ? '#B42318'
+                            : '#027A48'
+                    ) . ';">
+                    ' . (
+                        ($cashTotals['difference'] ?? null) !== null
+                            ? money($cashTotals['difference'])
+                            : 'Pending'
+                    ) . '
+                </strong>
+            </td>
+
+        </tr>
+
+    </table>
+
+    ';
+
+    $pdf->writeHTML(
+        $cashHtml,
+        true,
+        false,
+        true,
+        false,
+        ''
+    );
+}
+
+// =========================================================
+// Expense Summary - Page 2
+// =========================================================
+
+$expenseTotal =
+    (float)($expenseSummary['totalExpenses'] ?? 0);
+
+$expenseCount =
+    (int)($expenseSummary['expenseCount'] ?? 0);
+
+$dailyExpenseTotal =
+    (float)($expenseSummary['dailyTotal'] ?? 0);
+
+$monthlyExpenseTotal =
+    (float)($expenseSummary['monthlyTotal'] ?? 0);
+
+$expenseCategories =
+    isset($expenseSummary['categories']) &&
+    is_array($expenseSummary['categories'])
+        ? $expenseSummary['categories']
+        : array();
+
+$recentExpenses =
+    isset($expenseSummary['recentExpenses']) &&
+    is_array($expenseSummary['recentExpenses'])
+        ? $expenseSummary['recentExpenses']
+        : array();
+
+
+// =========================================================
+// Expense Summary Heading + Overview
+// =========================================================
+
+$expenseHtml = '
+
+<br>
+
+<table cellpadding="6" cellspacing="3" border="0" width="100%">
+
+    <tr>
+
+        <td colspan="3">
+
+            <strong style="font-size:13px;color:#101828;">
+                Expense Summary
+            </strong>
+
+            <span style="font-size:8px;color:#667085;">
+                - Daily expense breakdown and transactions
+            </span>
+
+        </td>
+
+    </tr>
+
+
+    <tr>
+
+        <td width="34%"
+            bgcolor="#FEF3F2"
+            style="border:1px solid #FEE4E2;">
+
+            <span style="font-size:8px;color:#667085;">
+                TOTAL EXPENSES
+            </span>
+
+            <br>
+
+            <strong style="font-size:14px;color:#101828;">
+                ' . money($expenseTotal) . '
+            </strong>
+
+        </td>
+
+
+        <td width="33%"
+            bgcolor="#EFF8FF"
+            style="border:1px solid #D1E9FF;">
+
+            <span style="font-size:8px;color:#667085;">
+                DAILY EXPENSES
+            </span>
+
+            <br>
+
+            <strong style="font-size:14px;color:#175CD3;">
+                ' . money($dailyExpenseTotal) . '
+            </strong>
+
+        </td>
+
+
+        <td width="33%"
+            bgcolor="#F4F3FF"
+            style="border:1px solid #E9D7FE;">
+
+            <span style="font-size:8px;color:#667085;">
+                MONTHLY EXPENSES
+            </span>
+
+            <br>
+
+            <strong style="font-size:14px;color:#6941C6;">
+                ' . money($monthlyExpenseTotal) . '
+            </strong>
+
+            <br>
+
+            <span style="font-size:7px;color:#667085;">
+                ' . $expenseCount . ' expense entries
+            </span>
+
+        </td>
+
+    </tr>
+
+</table>
+
+
+<br>
+
+
+<table cellpadding="5" cellspacing="3" border="0" width="100%">
+
+    <tr>
+
+        <!-- =========================================
+             Category Breakdown
+        ========================================== -->
+
+        <td width="50%"
+            valign="top"
+            style="border:1px solid #E4E7EC;">
+
+            <strong style="font-size:10px;color:#101828;">
+                Expense Breakdown
+            </strong>
+
+            <br>
+
+            <span style="font-size:8px;color:#667085;">
+                By category
+            </span>
+
+            <br><br>
+
+            <table cellpadding="5" cellspacing="0"
+                   border="1" width="100%"
+                   style="border-color:#EAECF0;">
+
+                <tr bgcolor="#F9FAFB">
+
+                    <th width="48%">
+                        <strong>Category</strong>
+                    </th>
+
+                    <th width="32%" align="right">
+                        <strong>Amount</strong>
+                    </th>
+
+                    <th width="20%" align="right">
+                        <strong>Share</strong>
+                    </th>
+
+                </tr>';
+
+
+// =========================================================
+// Category Rows
+// =========================================================
+
+if (count($expenseCategories) === 0)
+{
+    $expenseHtml .= '
+
+        <tr>
+
+            <td colspan="3" align="center"
+                style="color:#98A2B3;">
+
+                No expenses recorded.
+
+            </td>
+
+        </tr>';
+
+}
+else
+{
+
+    foreach ($expenseCategories as $category)
+    {
+
+        $categoryAmount =
+            (float)($category['amount'] ?? 0);
+
+
+        $categoryPercentage =
+            $expenseTotal > 0
+                ? ($categoryAmount / $expenseTotal) * 100
+                : 0;
+
+
+        $expenseHtml .= '
+
+            <tr>
+
+                <td>
+                    ' . escapePdfHtml(
+                        $category['name'] ?? ''
+                    ) . '
+                </td>
+
+                <td align="right">
+                    ' . money($categoryAmount) . '
+                </td>
+
+                <td align="right">
+                    ' . percent($categoryPercentage) . '
+                </td>
+
+            </tr>';
+
+    }
+
+}
+
+
+$expenseHtml .= '
+
+            </table>
+
+        </td>
+
+
+        <!-- =========================================
+             Recent Expenses
+        ========================================== -->
+
+        <td width="50%"
+            valign="top"
+            style="border:1px solid #E4E7EC;">
+
+            <strong style="font-size:10px;color:#101828;">
+                Recent Expenses
+            </strong>
+
+            <br>
+
+            <span style="font-size:8px;color:#667085;">
+                Latest recorded expenses
+            </span>
+
+            <br><br>
+
+            <table cellpadding="5" cellspacing="0"
+                   border="1" width="100%"
+                   style="border-color:#EAECF0;">
+
+                <tr bgcolor="#F9FAFB">
+
+                    <th width="40%">
+                        <strong>Description</strong>
+                    </th>
+
+                    <th width="30%">
+                        <strong>Category</strong>
+                    </th>
+
+                    <th width="30%" align="right">
+                        <strong>Amount</strong>
+                    </th>
+
+                </tr>';
+
+
+// =========================================================
+// Recent Expense Rows
+// =========================================================
+
+if (count($recentExpenses) === 0)
+{
+    $expenseHtml .= '
+
+        <tr>
+
+            <td colspan="3" align="center"
+                style="color:#98A2B3;">
+
+                No recent expenses.
+
+            </td>
+
+        </tr>';
+
+}
+else
+{
+
+    foreach ($recentExpenses as $expense)
+    {
+
+        $expenseHtml .= '
+
+            <tr>
+
+                <td>
+                    ' . escapePdfHtml(
+                        $expense['description'] ?? ''
+                    ) . '
+                </td>
+
+                <td>
+                    ' . escapePdfHtml(
+                        $expense['category'] ?? ''
+                    ) . '
+                </td>
+
+                <td align="right">
+                    ' . money(
+                        $expense['amount'] ?? 0
+                    ) . '
+                </td>
+
+            </tr>';
+
+    }
+
+}
+
+
+$expenseHtml .= '
+
+            </table>
+
+        </td>
+
+    </tr>
+
+</table>
+
+<br>
+';
+
+
+$pdf->writeHTML(
+    $expenseHtml,
+    true,
+    false,
+    true,
+    false,
+    ''
+);
+
+
+// =========================================================
+// Customers & Credit + Additional Summary
+// =========================================================
+
+$html = '
 <br><br>
 <table cellpadding="5" cellspacing="3" border="0" width="100%">
     <tr>
@@ -766,7 +1433,19 @@ $html .= '
 </table>
 ';
 
-$pdf->writeHTML($html, true, false, true, false, '');
+// =========================================================
+// Print Customers & Credit + Additional Summary
+// =========================================================
+
+$pdf->writeHTML(
+    $html,
+    true,
+    false,
+    true,
+    false,
+    ''
+);
+
 
 $fileName = 'daily-summary-' . $selectedDate . '.pdf';
 $pdf->Output($fileName, 'I');

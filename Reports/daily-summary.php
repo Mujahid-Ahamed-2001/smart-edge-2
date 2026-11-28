@@ -1,7 +1,7 @@
 <?php 
 include '../Includes/includes.php';
 include '../Includes/authcheck.php';
-$cashCounterEnabled = false;
+$cashCounterEnabled = true;
 $error = !empty($_GET["error"]) ? $_GET["error"] : ""; 
 ?>
 <!DOCTYPE html>
@@ -98,6 +98,8 @@ $error = !empty($_GET["error"]) ? $_GET["error"] : "";
                     <input type="hidden" name="" id="shop_city" value="<?=$shop[0]['City']?>">
                     <input type="hidden" name="" id="shop_number" value="<?=$shop[0]['PhoneNumber']?> ">
                     <input type="hidden" name="" id="title" value="Subcategories">
+                    <input type="hidden" id="cash_counter_enabled" value="<?= $cashCounterEnabled ? 1 : 0 ?>"
+>
                     <!-- ==========================================
                         Daily Summary - Main Statistic Cards
                     =========================================== -->
@@ -462,110 +464,117 @@ $error = !empty($_GET["error"]) ? $_GET["error"] : "";
                                 id="payment_collection_list"
                             ></div>
 
-                        </div>
-
-
-
+                        </div>                        
                         <?php if ($cashCounterEnabled): ?>
 
                             <!-- =================================================
-                                Cash Counter
+                                Cash Counter Summary
                             ================================================== -->
-                            <div
-                                class="daily-report-card cash-counter-card"
-                                id="cash_counter_card"
-                            >
+                            <div class="daily-report-card cash-counter-card"
+                                id="cash_counter_card">
 
+                                <!-- Header -->
                                 <div class="operation-card-header">
 
                                     <div class="operation-title">
-
                                         <div class="operation-title-icon cash-icon">
                                             <i class="ti ti-cash"></i>
                                         </div>
 
-                                        <h3>Cash Counter</h3>
+                                        <div>
+                                            <h3>Cash Counter Summary</h3>
+                                            <p class="cash-counter-subtitle">
+                                                Daily cash position across all counters
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <span class="cash-counter-count" id="cash_counter_count">
+                                        0 Counters
+                                    </span>
+
+                                </div>
+
+                                <!-- Combined Daily Summary -->
+                                <div class="cash-counter-overview">
+
+                                    <div class="cash-counter-overview-item">
+                                        <span>Opening Cash</span>
+                                        <strong id="counter_total_opening">
+                                            Rs. 0.00
+                                        </strong>
+                                    </div>
+
+                                    <div class="cash-counter-overview-item">
+                                        <span>Cash Sales</span>
+                                        <strong id="counter_total_sales">
+                                            Rs. 0.00
+                                        </strong>
+                                    </div>
+
+                                    <div class="cash-counter-overview-item">
+                                        <span>Cash Expenses</span>
+                                        <strong id="counter_total_expenses">
+                                            Rs. 0.00
+                                        </strong>
+                                    </div>
+
+                                    <div class="cash-counter-overview-item">
+                                        <span>Cash Refunds</span>
+                                        <strong id="counter_total_refunds">
+                                            Rs. 0.00
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <!-- Individual Counter List -->
+                                <div class="cash-counter-details">
+
+                                    <div class="cash-counter-details-heading">
+                                        <h4>Counter Details</h4>
+                                        <span>Individual closing balances</span>
+                                    </div>
+
+                                    <div id="cash_counter_list">
+
+                                        <!-- Counter rows will be generated using JavaScript -->
+
+                                        <div class="cash-counter-empty">
+                                            <i class="ti ti-cash-off"></i>
+                                            <span>No cash counter records available</span>
+                                        </div>
 
                                     </div>
 
                                 </div>
 
+                                <!-- Combined Closing Position -->
+                                <div class="cash-counter-total-section">
 
-                                <div class="cash-counter-list">
-
-                                    <div class="cash-counter-row">
-
-                                        <span>Opening Cash</span>
-
-                                        <strong id="counter_opening_cash">
-                                            Rs. 15,000
+                                    <div class="cash-counter-total-row">
+                                        <span>Expected Closing Cash</span>
+                                        <strong id="counter_total_system_cash">
+                                            Rs. 0.00
                                         </strong>
-
                                     </div>
 
-
-                                    <div class="cash-counter-row">
-
-                                        <span>
-                                            + Cash Sales
-                                        </span>
-
-                                        <strong id="counter_cash_sales">
-                                            Rs. 148,700
+                                    <div class="cash-counter-total-row">
+                                        <span>Physical Closing Cash</span>
+                                        <strong id="counter_total_physical_cash">
+                                            Rs. 0.00
                                         </strong>
-
                                     </div>
 
+                                    <div class="cash-counter-total-difference">
+                                        <div>
+                                            <span>Overall Difference</span>
+                                            <small>Expected cash minus physical cash</small>
+                                        </div>
 
-                                    <div class="cash-counter-row">
-
-                                        <span>
-                                            - Cash Expenses
-                                        </span>
-
-                                        <strong id="counter_cash_expenses">
-                                            Rs. 9,250
+                                        <strong id="counter_total_difference">
+                                            Rs. 0.00
                                         </strong>
-
-                                    </div>
-
-
-                                    <!-- System Cash -->
-                                    <div class="cash-highlight system-cash">
-
-                                        <span>System Cash</span>
-
-                                        <strong id="counter_system_cash">
-                                            Rs. 154,450
-                                        </strong>
-
-                                    </div>
-
-
-                                    <!-- Physical Closing -->
-                                    <div class="cash-highlight physical-closing">
-
-                                        <span>Physical Closing</span>
-
-                                        <strong id="counter_physical_closing">
-                                            Rs. 154,200
-                                        </strong>
-
-                                    </div>
-
-
-                                    <!-- Difference -->
-                                    <div class="cash-counter-row cash-difference-row">
-
-                                        <span>Difference</span>
-
-                                        <strong
-                                            id="counter_difference"
-                                            class="cash-difference negative"
-                                        >
-                                            - Rs. 250
-                                        </strong>
-
                                     </div>
 
                                 </div>
@@ -573,6 +582,7 @@ $error = !empty($_GET["error"]) ? $_GET["error"] : "";
                             </div>
 
                         <?php endif; ?>
+
 
 
 
@@ -1079,6 +1089,336 @@ $error = !empty($_GET["error"]) ? $_GET["error"] : "";
                             </div>
 
                         </div>
+
+
+                        <!-- =========================================================
+                            Expense Summary
+                        ========================================================= -->
+
+                        <div class="daily-expense-summary-section">
+
+                            <div class="daily-report-card expense-summary-card">
+
+                                <!-- Header -->
+                                <div class="expense-summary-header">
+
+                                    <div class="report-title-area">
+
+                                        <div class="report-title-icon expense-summary-title-icon">
+                                            <i class="ti ti-wallet"></i>
+                                        </div>
+
+                                        <div>
+                                            <h3>Expense Summary</h3>
+                                            <p>Daily expense breakdown and transactions</p>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="expense-summary-total">
+
+                                        <span>Total Expenses</span>
+
+                                        <strong id="expense_summary_total">
+                                            Rs. 18,750.00
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Expense Overview -->
+                                <div class="expense-overview-grid">
+
+                                    <div class="expense-overview-box expense-overview-red">
+
+                                        <div class="expense-overview-icon">
+                                            <i class="ti ti-receipt"></i>
+                                        </div>
+
+                                        <div>
+                                            <span>Total Entries</span>
+                                            <strong id="expense_summary_count">8</strong>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="expense-overview-box expense-overview-blue">
+
+                                        <div class="expense-overview-icon">
+                                            <i class="ti ti-calendar-event"></i>
+                                        </div>
+
+                                        <div>
+                                            <span>Daily Expenses</span>
+                                            <strong id="expense_daily_total">Rs. 12,750.00</strong>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="expense-overview-box expense-overview-purple">
+
+                                        <div class="expense-overview-icon">
+                                            <i class="ti ti-calendar-event"></i>
+                                        </div>
+
+                                        <div>
+                                            <span>Monthly Expenses</span>
+                                            <strong id="expense_monthly_total">Rs. 6,000.00</strong>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Expense Details -->
+                                <div class="expense-summary-body">
+
+                                    <!-- Category Breakdown -->
+                                    <div class="expense-category-section">
+
+                                        <div class="expense-section-heading">
+
+                                            <h4>Expense Breakdown</h4>
+
+                                            <span>By category</span>
+
+                                        </div>
+
+
+                                        <div class="expense-category-list" id="expense_category_list">
+
+                                            <!-- Sample Category 1 -->
+                                            <div class="expense-category-item">
+
+                                                <div class="expense-category-info">
+
+                                                    <span class="expense-category-name">
+                                                        Food
+                                                    </span>
+
+                                                    <strong>Rs. 8,000.00</strong>
+
+                                                </div>
+
+                                                <div class="expense-category-progress">
+
+                                                    <div class="expense-category-progress-bar">
+                                                        <div class="expense-progress-fill expense-progress-green"
+                                                            style="width: 42.67%;">
+                                                        </div>
+                                                    </div>
+
+                                                    <span>42.7%</span>
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <!-- Sample Category 2 -->
+                                            <div class="expense-category-item">
+
+                                                <div class="expense-category-info">
+
+                                                    <span class="expense-category-name">
+                                                        Utility
+                                                    </span>
+
+                                                    <strong>Rs. 6,000.00</strong>
+
+                                                </div>
+
+                                                <div class="expense-category-progress">
+
+                                                    <div class="expense-category-progress-bar">
+                                                        <div class="expense-progress-fill expense-progress-blue"
+                                                            style="width: 32%;">
+                                                        </div>
+                                                    </div>
+
+                                                    <span>32%</span>
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <!-- Sample Category 3 -->
+                                            <div class="expense-category-item">
+
+                                                <div class="expense-category-info">
+
+                                                    <span class="expense-category-name">
+                                                        Rent
+                                                    </span>
+
+                                                    <strong>Rs. 3,500.00</strong>
+
+                                                </div>
+
+                                                <div class="expense-category-progress">
+
+                                                    <div class="expense-category-progress-bar">
+                                                        <div class="expense-progress-fill expense-progress-purple"
+                                                            style="width: 18.67%;">
+                                                        </div>
+                                                    </div>
+
+                                                    <span>18.7%</span>
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <!-- Sample Category 4 -->
+                                            <div class="expense-category-item">
+
+                                                <div class="expense-category-info">
+
+                                                    <span class="expense-category-name">
+                                                        Other
+                                                    </span>
+
+                                                    <strong>Rs. 1,250.00</strong>
+
+                                                </div>
+
+                                                <div class="expense-category-progress">
+
+                                                    <div class="expense-category-progress-bar">
+                                                        <div class="expense-progress-fill expense-progress-orange"
+                                                            style="width: 6.66%;">
+                                                        </div>
+                                                    </div>
+
+                                                    <span>6.7%</span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- Recent Expenses -->
+                                    <div class="expense-recent-section">
+
+                                        <div class="expense-section-heading">
+
+                                            <h4>Recent Expenses</h4>
+
+                                            <a href="../Public/AddExpences.php"
+                                            class="expense-view-all"
+                                            id="view_all_expenses" target="_blank">
+                                                View all
+                                            </a>
+
+                                        </div>
+
+
+                                        <div class="expense-recent-table-wrapper">
+
+                                            <table class="expense-recent-table">
+
+                                                <thead>
+                                                    <tr>
+                                                        <th>Description</th>
+                                                        <th>Category</th>
+                                                        <th class="text-right">Amount</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody id="expense_recent_body">
+
+                                                    <tr>
+                                                        <td class="expense-description">
+                                                            Lunch
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="expense-category-badge">
+                                                                Food
+                                                            </span>
+                                                        </td>
+
+                                                        <td class="text-right">
+                                                            Rs. 2,000.00
+                                                        </td>
+                                                    </tr>
+
+
+                                                    <tr>
+                                                        <td class="expense-description">
+                                                            Electricity Bill
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="expense-category-badge">
+                                                                Utility
+                                                            </span>
+                                                        </td>
+
+                                                        <td class="text-right">
+                                                            Rs. 4,000.00
+                                                        </td>
+                                                    </tr>
+
+
+                                                    <tr>
+                                                        <td class="expense-description">
+                                                            Shop Rent
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="expense-category-badge">
+                                                                Rent
+                                                            </span>
+                                                        </td>
+
+                                                        <td class="text-right">
+                                                            Rs. 3,500.00
+                                                        </td>
+                                                    </tr>
+
+
+                                                    <tr>
+                                                        <td class="expense-description">
+                                                            Transport
+                                                        </td>
+
+                                                        <td>
+                                                            <span class="expense-category-badge">
+                                                                Other
+                                                            </span>
+                                                        </td>
+
+                                                        <td class="text-right">
+                                                            Rs. 1,250.00
+                                                        </td>
+                                                    </tr>
+
+                                                </tbody>
+
+                                            </table>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
 
                     </div> <!-- .daily-bottom-summary-section -->
                     <!-- =========================================================

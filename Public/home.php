@@ -22,6 +22,15 @@ include '../Includes/authcheck.php';
   // echo $shopData;
   $company_logo = $shopData[0]['ComLogo'];
   $shop_id = $_SESSION['shop_id'];
+  if(isset($_SESSION["error"]))
+  {
+    ?>
+    <script>
+      toastr.error("<?=$_SESSION["error"]?>", "Error")
+    </script>
+    <?php
+    unset($_SESSION["error"]);
+  }
   ?>
   <link rel="stylesheet" href="../Assets/css/dashboard.css">
 </head>

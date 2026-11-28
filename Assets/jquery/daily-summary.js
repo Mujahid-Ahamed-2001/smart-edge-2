@@ -2421,22 +2421,7 @@ function renderOperationSummary(data)
     }
 
 
-    // ==========================================
-    // Cash Counter
-    // Only execute when card exists
-    // ==========================================
-
-    if (
-        $("#cash_counter_card").length &&
-        data.cashCounter
-    )
-    {
-
-        renderCashCounter(
-            data.cashCounter
-        );
-
-    }
+    
 
 
     // ==========================================
@@ -2453,6 +2438,494 @@ function renderOperationSummary(data)
     }
 
 }
+
+// =========================================================
+// CASH COUNTER SUMMARY
+// =========================================================
+
+let cashCounterSummaryRequest = null;
+
+
+// =========================================================
+// Loading
+// =========================================================
+
+function setCashCounterSummaryLoading(isLoading)
+{
+    const $section = $("#cash_counter_card");
+
+    if (!$section.length)
+    {
+        return;
+    }
+
+    if (isLoading)
+    {
+        $section.addClass("is-loading");
+
+        if (!$section.find(".cash-counter-loading-overlay").length)
+        {
+            $section.append(`
+                <div class="cash-counter-loading-overlay">
+                    <div class="cash-counter-loading-content">
+                        <div
+                            class="spinner-border text-primary"
+                            role="status"
+                        ></div>
+
+                        <span>Loading cash counter summary...</span>
+                    </div>
+                </div>
+            `);
+        }
+    }
+    else
+    {
+        $section.removeClass("is-loading");
+
+        $section.find(
+            ".cash-counter-loading-overlay"
+        ).remove();
+    }
+}
+
+
+// =========================================================
+// AJAX
+// =========================================================
+
+function getCashCounterSummary()
+{
+    // Do not execute when Cash Counter is disabled.
+    const cashCounterEnabled =
+        Number($("#cash_counter_enabled").val()) === 1;
+
+    if (!cashCounterEnabled)
+    {
+        return $.Deferred().resolve().promise();
+    }
+
+    // Do not execute if the card does not exist.
+    if (!$("#cash_counter_card").length)
+    {
+        return $.Deferred().resolve().promise();
+    }
+
+    const selectedDate =
+        $("#daily_summary_date").val();
+
+    if (!selectedDate)
+    {
+        resetCashCounterSummary();
+
+        return $.Deferred().reject().promise();
+    }
+
+    // Abort previous request.
+    if (
+        cashCounterSummaryRequest &&
+        cashCounterSummaryRequest.readyState !== 4
+    )
+    {
+        cashCounterSummaryRequest.abort();
+    }
+
+    setCashCounterSummaryLoading(true);
+
+    cashCounterSummaryRequest = $.ajax({
+
+        url: "../AJAX/DailySummary/getCashCounterSummary.php",
+
+        type: "POST",
+
+        dataType: "json",
+
+        data: {
+            date: selectedDate
+        },
+
+        success: function(response)
+        {
+            console.log("Cash Counter Summary:", response);
+
+            if (
+                response.status == 1 &&
+                response.data
+            )
+            {
+                renderCashCounterSummary(response.data);
+            }
+            else
+            {
+                resetCashCounterSummary();
+
+                toastr.error(
+                    response.message ||
+                    "Unable to load cash counter summary."
+                );
+            }
+        },
+
+        error: function(xhr, status, error)
+        {
+            if (status === "abort")
+            {
+                return;
+            }
+
+            console.error(
+                "Cash Counter Summary Error:",
+                error
+            );
+
+            console.error(xhr.responseText);
+
+            resetCashCounterSummary();
+
+            toastr.error(
+                "Something went wrong while loading cash counter summary."
+            );
+        },
+
+        complete: function()
+        {
+            setCashCounterSummaryLoading(false);
+        }
+
+    });
+
+    return cashCounterSummaryRequest;
+}
+
+
+// =========================================================
+// Render Main Summary
+// =========================================================
+
+function renderCashCounterSummary(data)
+{
+    if (!data)
+    {
+        resetCashCounterSummary();
+        return;
+    }
+
+    const totals = data.totals || {};
+
+    // Counter count
+    const counters = Array.isArray(data.counters)
+        ? data.counters
+        : [];
+
+    $("#cash_counter_count").text(
+        counters.length +
+        (counters.length === 1 ? " Counter" : " Counters")
+    );
+
+    // Combined overview
+    $("#counter_total_opening").text(
+        formatCurrency(totals.openingCash)
+    );
+
+    $("#counter_total_sales").text(
+        formatCurrency(totals.cashSales)
+    );
+
+    $("#counter_total_expenses").text(
+        formatCurrency(totals.cashExpenses)
+    );
+
+    $("#counter_total_refunds").text(
+        formatCurrency(totals.cashRefunds)
+    );
+
+    // Combined closing position
+    $("#counter_total_system_cash").text(
+        formatCurrency(totals.systemCash)
+    );
+
+    $("#counter_total_physical_cash").text(
+        totals.physicalClosing === null ||
+        totals.physicalClosing === undefined
+            ? "Not fully closed"
+            : formatCurrency(totals.physicalClosing)
+    );
+
+    renderCashCounterTotalDifference(
+        totals.difference
+    );
+
+    // Individual counters
+    renderCashCounterList(counters);
+}
+
+
+// =========================================================
+// Render Individual Counter List
+// =========================================================
+
+function renderCashCounterList(counters)
+{
+    const $container = $("#cash_counter_list");
+
+    $container
+        .addClass("cash-counter-list")
+        .empty();
+
+    if (!Array.isArray(counters) || counters.length === 0)
+    {
+        $container.html(`
+            <div class="cash-counter-empty">
+                <i class="ti ti-cash-off"></i>
+                <span>No cash counter records available</span>
+            </div>
+        `);
+
+        return;
+    }
+
+    counters.forEach(function(counter)
+    {
+        const counterId =
+            Number(counter.counterId) || 0;
+
+        const counterName =
+            counter.counterName ||
+            ("Counter #" + counterId);
+
+        const startTime =
+            counter.startTime || "Not available";
+
+        const endTime =
+            counter.endTime || "Not closed";
+
+        const openingCash =
+            Number(counter.openingCash) || 0;
+
+        const cashSales =
+            Number(counter.cashSales) || 0;
+
+        const cashExpenses =
+            Number(counter.cashExpenses) || 0;
+
+        const cashRefunds =
+            Number(counter.cashRefunds) || 0;
+
+        const systemCash =
+            Number(counter.systemCash) || 0;
+
+        const physicalClosing =
+            counter.physicalClosing === null ||
+            counter.physicalClosing === undefined
+                ? null
+                : Number(counter.physicalClosing);
+
+        const difference =
+            counter.difference === null ||
+            counter.difference === undefined
+                ? null
+                : Number(counter.difference);
+
+        const isClosed =
+            physicalClosing !== null;
+
+        let differenceHtml = "";
+
+        if (difference === null)
+        {
+            differenceHtml = `
+                <strong>Pending</strong>
+            `;
+        }
+        else
+        {
+            const differenceClass =
+                difference < 0 ? "negative" :
+                difference > 0 ? "positive" : "equal";
+
+            const differenceText =
+                difference > 0
+                    ? "+ " + formatCurrency(difference)
+                    : difference < 0
+                        ? "- " + formatCurrency(Math.abs(difference))
+                        : formatCurrency(0);
+
+            differenceHtml = `
+                <strong class="${differenceClass}">
+                    ${differenceText}
+                </strong>
+            `;
+        }
+
+        const html = `
+            <div class="cash-counter-item">
+
+                <div class="cash-counter-item-header">
+
+                    <div class="cash-counter-item-title">
+
+                        <strong>
+                            ${escapeHtml(counterName)}
+                        </strong>
+
+                        <span>
+                            Counter ID: ${counterId}
+                            &nbsp; | &nbsp;
+                            ${escapeHtml(startTime)}
+                            - ${escapeHtml(endTime)}
+                        </span>
+
+                    </div>
+
+                    <span class="cash-counter-status"
+                          style="${isClosed ? "" : "background:#fff4e5;color:#b76b00;"}">
+                        ${isClosed ? "Closed" : "Open"}
+                    </span>
+
+                </div>
+
+
+                <div class="cash-counter-item-grid">
+
+                    <div class="cash-counter-item-value">
+                        <span>Opening Cash</span>
+                        <strong>
+                            ${formatCurrency(openingCash)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>Cash Sales</span>
+                        <strong>
+                            ${formatCurrency(cashSales)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>Cash Expenses</span>
+                        <strong>
+                            ${formatCurrency(cashExpenses)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>Cash Refunds</span>
+                        <strong>
+                            ${formatCurrency(cashRefunds)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>System Cash</span>
+                        <strong>
+                            ${formatCurrency(systemCash)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>Physical Closing</span>
+                        <strong>
+                            ${physicalClosing === null
+                                ? "Not closed"
+                                : formatCurrency(physicalClosing)}
+                        </strong>
+                    </div>
+
+                    <div class="cash-counter-item-value">
+                        <span>Difference</span>
+                        ${differenceHtml}
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+        $container.append(html);
+    });
+}
+
+
+// =========================================================
+// Overall Difference
+// Expected Cash - Physical Cash
+// =========================================================
+
+function renderCashCounterTotalDifference(difference)
+{
+    const $element =
+        $("#counter_total_difference");
+
+    $element.removeClass(
+        "negative positive equal"
+    );
+
+    if (difference === null || difference === undefined)
+    {
+        $element
+            .text("Pending")
+            .removeClass("negative positive equal");
+
+        return;
+    }
+
+    difference = Number(difference) || 0;
+
+    if (difference < 0)
+    {
+        $element.addClass("negative");
+
+        $element.text(
+            "- " + formatCurrency(Math.abs(difference))
+        );
+    }
+    else if (difference > 0)
+    {
+        $element.addClass("positive");
+
+        $element.text(
+            "+ " + formatCurrency(difference)
+        );
+    }
+    else
+    {
+        $element.addClass("equal");
+
+        $element.text(formatCurrency(0));
+    }
+}
+
+
+// =========================================================
+// Reset
+// =========================================================
+
+function resetCashCounterSummary()
+{
+    $("#cash_counter_count").text("0 Counters");
+
+    $("#counter_total_opening").text(formatCurrency(0));
+
+    $("#counter_total_sales").text(formatCurrency(0));
+
+    $("#counter_total_expenses").text(formatCurrency(0));
+
+    $("#counter_total_refunds").text(formatCurrency(0));
+
+    $("#counter_total_system_cash").text(formatCurrency(0));
+
+    $("#counter_total_physical_cash").text(formatCurrency(0));
+
+    renderCashCounterTotalDifference(0);
+
+    $("#cash_counter_list").html(`
+        <div class="cash-counter-empty">
+            <i class="ti ti-cash-off"></i>
+            <span>No cash counter records available</span>
+        </div>
+    `);
+}
+
 function resetPaymentCollection()
 {
     $("#payment_collection_total").text(
@@ -2645,131 +3118,6 @@ function getPaymentColorClass(color)
         default:
 
             return "payment-bar-blue";
-
-    }
-
-}
-function renderCashCounter(data)
-{
-
-    $("#counter_opening_cash").text(
-        formatCurrency(
-            data.openingCash
-        )
-    );
-
-
-    $("#counter_cash_sales").text(
-        formatCurrency(
-            data.cashSales
-        )
-    );
-
-
-    $("#counter_cash_expenses").text(
-        formatCurrency(
-            data.cashExpenses
-        )
-    );
-
-
-    $("#counter_system_cash").text(
-        formatCurrency(
-            data.systemCash
-        )
-    );
-
-
-    // Physical Closing may not exist
-    // until counter is actually closed.
-
-    if (
-        data.physicalClosing !== null &&
-        data.physicalClosing !== undefined
-    )
-    {
-
-        $("#counter_physical_closing").text(
-            formatCurrency(
-                data.physicalClosing
-            )
-        );
-
-    }
-    else
-    {
-
-        $("#counter_physical_closing").text(
-            "Not closed"
-        );
-
-    }
-
-
-    renderCashDifference(
-        data.difference
-    );
-
-}
-function renderCashDifference(difference)
-{
-
-    const element =
-        $("#counter_difference");
-
-
-    difference =
-        Number(difference) || 0;
-
-
-    element.removeClass(
-        "negative positive equal"
-    );
-
-
-    if (difference < 0)
-    {
-
-        element.addClass(
-            "negative"
-        );
-
-
-        element.text(
-            "- " +
-            formatCurrency(
-                Math.abs(difference)
-            )
-        );
-
-    }
-    else if (difference > 0)
-    {
-
-        element.addClass(
-            "positive"
-        );
-
-
-        element.text(
-            "+ " +
-            formatCurrency(
-                difference
-            )
-        );
-
-    }
-    else
-    {
-
-        element.addClass(
-            "equal"
-        );
-
-
-        element.text(
-            formatCurrency(0)
-        );
 
     }
 
@@ -3426,16 +3774,487 @@ function checkError()
     toastr.error(error, "Error");
 }
 $(document).ready(function(){
+
+    // =========================================================
+    // Expense Summary
+    // =========================================================
+
+    let expenseSummaryRequest = null;
+
+
+    // =========================================================
+    // Expense Summary Loading
+    // =========================================================
+
+    function setExpenseSummaryLoading(isLoading)
+    {
+        let $section = $(".expense-summary-card");
+
+        if (!$section.length)
+        {
+            return;
+        }
+
+        if (isLoading)
+        {
+            $section.addClass("is-loading");
+
+            if (!$section.find(".expense-summary-loading-overlay").length)
+            {
+                $section.append(`
+
+                    <div class="expense-summary-loading-overlay">
+
+                        <div class="expense-summary-loading-content">
+
+                            <div
+                                class="spinner-border text-primary"
+                                role="status"
+                            ></div>
+
+                            <span>
+                                Loading expense summary...
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                `);
+            }
+        }
+        else
+        {
+            $section.removeClass("is-loading");
+
+            $section.find(
+                ".expense-summary-loading-overlay"
+            ).remove();
+        }
+    }
+
+
+    // =========================================================
+    // Expense Summary AJAX
+    // =========================================================
+
+    function getExpenseSummary()
+    {
+        let selectedDate = $("#daily_summary_date").val();
+
+        if (!selectedDate)
+        {
+            toastr.warning("Please select a date.");
+
+            return $.Deferred().reject().promise();
+        }
+
+
+        // Cancel previous request
+
+        if (
+            expenseSummaryRequest &&
+            expenseSummaryRequest.readyState !== 4
+        )
+        {
+            expenseSummaryRequest.abort();
+        }
+
+
+        // Show Loader
+
+        setExpenseSummaryLoading(true);
+
+
+        // AJAX Request
+
+        expenseSummaryRequest = $.ajax({
+
+            url: "../AJAX/DailySummary/getExpenseSummary.php",
+
+            type: "POST",
+
+            dataType: "json",
+
+            data: {
+                date: selectedDate
+            },
+
+
+            success: function(response)
+            {
+                console.log(
+                    "Expense Summary:",
+                    response
+                );
+
+
+                if (
+                    response.status == 1 &&
+                    response.data
+                )
+                {
+                    renderExpenseSummary(response.data);
+                }
+                else
+                {
+                    resetExpenseSummary();
+
+                    toastr.error(
+                        response.message ||
+                        "Unable to load expense summary."
+                    );
+                }
+            },
+
+
+            error: function(xhr, status, error)
+            {
+                if (status === "abort")
+                {
+                    return;
+                }
+
+
+                console.error(
+                    "Expense Summary Error:",
+                    error
+                );
+
+
+                console.error(xhr.responseText);
+
+
+                resetExpenseSummary();
+
+
+                toastr.error(
+                    "Something went wrong while loading expense summary."
+                );
+            },
+
+
+            complete: function()
+            {
+                setExpenseSummaryLoading(false);
+            }
+
+        });
+
+
+        return expenseSummaryRequest;
+    }
+
+
+    // =========================================================
+    // Render Expense Summary
+    // =========================================================
+
+    function renderExpenseSummary(data)
+    {
+        if (!data)
+        {
+            resetExpenseSummary();
+            return;
+        }
+
+
+        // =====================================================
+        // Overview
+        // =====================================================
+
+        $("#expense_summary_total").text(
+            formatCurrency(data.totalExpenses)
+        );
+
+
+        $("#expense_summary_count").text(
+            Number(data.expenseCount) || 0
+        );
+
+
+        $("#expense_daily_total").text(
+            formatCurrency(data.dailyTotal)
+        );
+
+
+        $("#expense_monthly_total").text(
+            formatCurrency(data.monthlyTotal)
+        );
+
+
+        // =====================================================
+        // Category Breakdown
+        // =====================================================
+
+        renderExpenseCategories(
+            Array.isArray(data.categories)
+                ? data.categories
+                : [],
+            Number(data.totalExpenses) || 0
+        );
+
+
+        // =====================================================
+        // Recent Expenses
+        // =====================================================
+
+        renderRecentExpenses(
+            Array.isArray(data.recentExpenses)
+                ? data.recentExpenses
+                : []
+        );
+    }
+
+
+    // =========================================================
+    // Render Expense Categories
+    // =========================================================
+
+    function renderExpenseCategories(categories, total)
+    {
+        const $container = $("#expense_category_list");
+
+        $container.empty();
+
+
+        if (!categories.length)
+        {
+            $container.html(`
+
+                <div class="text-center text-muted py-4">
+
+                    No expenses recorded for this date.
+
+                </div>
+
+            `);
+
+            return;
+        }
+
+
+        const progressColors = [
+            "expense-progress-green",
+            "expense-progress-blue",
+            "expense-progress-purple",
+            "expense-progress-orange"
+        ];
+
+
+        categories.forEach(function(category, index)
+        {
+            const amount = Number(category.amount) || 0;
+
+
+            let percentage = total > 0
+                ? (amount / total) * 100
+                : 0;
+
+
+            percentage = Math.min(
+                Math.max(percentage, 0),
+                100
+            );
+
+
+            const colorClass =
+                progressColors[index % progressColors.length];
+
+
+            const html = `
+
+                <div class="expense-category-item">
+
+                    <div class="expense-category-info">
+
+                        <span class="expense-category-name">
+
+                            ${escapeHtml(category.name)}
+
+                        </span>
+
+
+                        <strong>
+
+                            ${formatCurrency(amount)}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="expense-category-progress">
+
+                        <div class="expense-category-progress-bar">
+
+                            <div
+                                class="expense-progress-fill ${colorClass}"
+                                style="width: ${percentage.toFixed(2)}%;"
+                            ></div>
+
+                        </div>
+
+
+                        <span>
+
+                            ${percentage.toFixed(1)}%
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `;
+
+
+            $container.append(html);
+
+        });
+    }
+
+
+    // =========================================================
+    // Render Recent Expenses
+    // =========================================================
+
+    function renderRecentExpenses(expenses)
+    {
+        const $tbody = $("#expense_recent_body");
+
+        $tbody.empty();
+
+
+        if (!expenses.length)
+        {
+            $tbody.html(`
+
+                <tr>
+
+                    <td
+                        colspan="3"
+                        class="text-center text-muted py-4"
+                    >
+
+                        No expenses recorded for this date.
+
+                    </td>
+
+                </tr>
+
+            `);
+
+            return;
+        }
+
+
+        expenses.forEach(function(expense)
+        {
+            const html = `
+
+                <tr>
+
+                    <td class="expense-description">
+
+                        ${escapeHtml(expense.description)}
+
+                    </td>
+
+
+                    <td>
+
+                        <span class="expense-category-badge">
+
+                            ${escapeHtml(expense.category)}
+
+                        </span>
+
+                    </td>
+
+
+                    <td class="text-right">
+
+                        ${formatCurrency(expense.amount)}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+
+            $tbody.append(html);
+
+        });
+    }
+
+
+    // =========================================================
+    // Reset Expense Summary
+    // =========================================================
+
+    function resetExpenseSummary()
+    {
+        $("#expense_summary_total").text(
+            formatCurrency(0)
+        );
+
+
+        $("#expense_summary_count").text(0);
+
+
+        $("#expense_daily_total").text(
+            formatCurrency(0)
+        );
+
+
+        $("#expense_monthly_total").text(
+            formatCurrency(0)
+        );
+
+
+        $("#expense_category_list").html(`
+
+            <div class="text-center text-muted py-4">
+
+                No expenses recorded for this date.
+
+            </div>
+
+        `);
+
+
+        $("#expense_recent_body").html(`
+
+            <tr>
+
+                <td
+                    colspan="3"
+                    class="text-center text-muted py-4"
+                >
+
+                    No expenses recorded for this date.
+
+                </td>
+
+            </tr>
+
+        `);
+    }
+
     $("#headerCollapse2").trigger("click");
     checkError();
     getDailySummaryStats();
     getSalesPerformance();
     getInvoiceSummary();
     getPaymentCollection();
+    getCashCounterSummary();
     getInventoryActivity();
     getTopSellingProducts();
     getCustomerCredit();
     getAdditionalSummary();
+    getExpenseSummary();
     updateTextDate();
     $(document).on("click", "#daily_summary_refresh", function ()
         {
@@ -3445,10 +4264,12 @@ $(document).ready(function(){
             getSalesPerformance();
             getInvoiceSummary();
             getPaymentCollection();
+            getCashCounterSummary();
             getInventoryActivity();
             getTopSellingProducts();
             getCustomerCredit();
             getAdditionalSummary();
+            getExpenseSummary();
             updateTextDate();
 
         }
@@ -3509,9 +4330,11 @@ $(document).ready(function(){
                 getSalesPerformance(),
                 getInvoiceSummary(),
                 getPaymentCollection(),
+                getCashCounterSummary(),
                 getInventoryActivity(),
                 getCustomerCredit(),
                 getAdditionalSummary(),
+                getExpenseSummary(),
                 updateTextDate(),
                 getTopSellingProducts()
             )

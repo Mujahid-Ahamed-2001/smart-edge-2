@@ -72,7 +72,7 @@ try {
                         FROM creditcustomer cc
 
                         WHERE cc.Customers_CTID = c.CTID
-                        AND cc.shop_SHID = c.shop_SHID
+                        AND cc.shop_SHID = ?
                         AND cc.CreditStat = 1
 
                     ), 0
@@ -108,7 +108,7 @@ try {
 
                         WHERE ih.customers_CTID = c.CTID
 
-                        AND ih.shop_SHID = c.shop_SHID
+                        AND ih.shop_SHID = ?
 
                         AND ih.Inv_Type = 1
 
@@ -122,7 +122,6 @@ try {
                             FROM invoicedetails id
 
                             WHERE id.InvoiceHeader_IHID = ih.IHID
-                            AND id.shop_id = ih.shop_SHID
                         )
 
                         /* Exclude invoices already recorded in creditcustomer */
@@ -133,7 +132,6 @@ try {
                             FROM creditcustomer cc2
 
                             WHERE cc2.invoice_header_id = ih.IHID
-                            AND cc2.shop_SHID = ih.shop_SHID
                         )
 
                     ), 0
@@ -144,8 +142,6 @@ try {
         FROM customers c
 
         WHERE c.CTID = ?
-        AND c.shop_SHID = ?
-        AND c.CustStat = 1
 
         LIMIT 1
     ";
@@ -153,8 +149,9 @@ try {
     $customerData = $dbObj->getMultipleData(
         $sql,
         [
-            $CTID,
-            $shop_id
+            $shop_id,
+            $shop_id,
+            $CTID
         ]
     );
 

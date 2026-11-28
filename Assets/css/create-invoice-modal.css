@@ -226,7 +226,72 @@
     opacity: 0.65;
 }
 
+/* =========================================
+   CUSTOMER ACTION BUTTON ANIMATION
+========================================= */
 
+#p_customer {
+    overflow: hidden;
+}
+
+.customer-action-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+
+    opacity: 0;
+    transform: translateY(-10px);
+
+    transition:
+        opacity 0.35s ease,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.customer-action-links.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Button entrance animation */
+
+.customer-action-links .customer-action-btn {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.customer-action-links.show .customer-action-btn {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Slight stagger effect */
+
+.customer-action-links.show .customer-action-btn:nth-child(1) {
+    transition-delay: 0.05s;
+}
+
+.customer-action-links.show .customer-action-btn:nth-child(2) {
+    transition-delay: 0.12s;
+}
+
+/* Respect reduced motion settings */
+
+@media (prefers-reduced-motion: reduce) {
+    .customer-action-links,
+    .customer-action-links .customer-action-btn {
+        transition: none !important;
+        transform: none !important;
+    }
+}
 
 /* =========================================
    INVOICE DETAILS SECTION
@@ -338,4 +403,136 @@
         font-size: 13px;
     }
 
+}
+
+/* =========================================
+   SALES DETAILS & INVOICE REMARKS
+========================================= */
+
+.invoice-notes-section {
+    width: 100%;
+    margin-top: 15px;
+}
+
+/* Editor Card */
+
+.invoice-editor-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e9edf5;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 100%;
+}
+
+/* Header */
+
+.invoice-editor-header {
+    min-height: 43px;
+    padding: 6px 14px;
+    background: #f0efff;
+    display: flex;
+    align-items: center;
+    border-radius: 11px 11px 0 0;
+}
+
+.invoice-editor-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2522a5;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.invoice-editor-title i {
+    font-size: 20px;
+    color: #625bff;
+}
+
+/* Editor Body */
+
+.invoice-editor-body {
+    padding: 0;
+    background: #ffffff;
+}
+
+/* Textarea fallback before CKEditor loads */
+
+.invoice-editor {
+    width: 100%;
+    min-height: 150px;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 12px;
+    font-size: 13px;
+    color: #35415a;
+    box-shadow: none !important;
+    resize: vertical;
+}
+
+.invoice-editor:focus {
+    outline: none;
+    box-shadow: none !important;
+}
+
+/* CKEditor Styling */
+
+.invoice-editor-card .cke {
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 0 11px 11px;
+    box-shadow: none !important;
+}
+
+.invoice-editor-card .cke_top {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e9edf5 !important;
+    padding: 5px 8px !important;
+}
+
+.invoice-editor-card .cke_contents {
+    min-height: 100px;
+}
+
+.invoice-editor-card .cke_bottom {
+    background: #ffffff !important;
+    border-top: none !important;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+
+    .invoice-editor-header {
+        padding: 8px 10px;
+    }
+
+    .invoice-editor-title {
+        font-size: 13px;
+    }
+
+}
+
+/* Disabled input and select fields */
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background-color: #e9ecef !important;
+    color: #6c757d !important;
+    border-color: #ced4da !important;
+    cursor: not-allowed !important;
+    opacity: 1;
+}
+
+/* Disabled Select2 fields, if used */
+.select2-container--default.select2-container--disabled .select2-selection--single,
+.select2-container--default.select2-container--disabled .select2-selection--multiple {
+    background-color: #e9ecef !important;
+    cursor: not-allowed !important;
+    border-color: #ced4da !important;
+}
+
+.select2-container--default.select2-container--disabled .select2-selection__rendered {
+    color: #6c757d !important;
 }

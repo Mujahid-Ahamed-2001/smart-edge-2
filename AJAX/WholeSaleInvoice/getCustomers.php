@@ -5,28 +5,16 @@ include "../../Model/DB_Class.php";
 
 $shop_id = $_SESSION['shop_id'];
 $dbObj = new DBTransactions();
-$sql = "SELECT * FROM shop
-INNER JOIN company ON company.CMID = shop.Company_CMID
-WHERE SHID = ".$shop_id.";";
-$shopData = $dbObj->getData($sql);
-$multi_category = $shopData[0]['is_multicategory'];
 
 if($_GET['type'] == 'item_search')
 {
     $txt_search = !empty($_GET['search']) ? $_GET['search']: '';
-    $shop_id = isset($_SESSION['shop_id']) ? $_SESSION['shop_id']: '0';
 
-    $sql = "SELECT * FROM customers WHERE concat(CustName, CustContact) LIKE '%$txt_search%' AND shop_SHID=".$shop_id.";";
+    $sql = "SELECT * FROM customers WHERE (CONCAT(CustName, ' ', CustContact) LIKE '%$txt_search%' OR CustEmail LIKE '%$txt_search%') AND ( CustStat = 1 OR CTID = 1 );";
 
-    if($multi_category==1)
-    {
-        $com_id=$shopData[0]['CMID'];
-        $sql = "SELECT * FROM customers c
-                INNER JOIN shop s ON s.SHID = c.shop_SHID
-                WHERE concat(c.CustName, c.CustContact) LIKE '%$txt_search%' AND s.Company_CMID='$com_id';";
-    }
-
-   // $sql = "SELECT * FROM products WHERE concat(Barcode, ItemName) LIKE '%".$txt_search."%' AND shop_SHID=".$shop_id.";";
+    // if(!isset($_GET['status']) && empty($_GET['status'])) {
+    //     $sql .= " AND CustStat=1";
+    // }
     
     $dbObj = new DBTransactions();
     $itemData = $dbObj->getData($sql);
@@ -37,7 +25,12 @@ if($_GET['type'] == 'item_search')
         foreach($itemData as $row)
         {
             $data['id'] = $row['CTID'];
-            $data['text'] = $row['CustName'] ." - ". $row['CustContact'];
+            $data['text'] = $row['CustName'] ." - ".$row["country_code"]. $row['CustContact'];
+
+            if($row['CustStat'] == 0)
+            {
+                $data['text'] .= " (Inactive)";
+            }
 
             array_push($itemResult, $data);
         }//foreach

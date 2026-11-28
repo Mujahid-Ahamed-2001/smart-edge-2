@@ -1669,7 +1669,15 @@ if($userType!=1)
                   $feature7=$userObj->getRoleViewAccess($userRole_id,$feature_id);
                   if($feature1==1 || $feature2==1 || $feature3==1 || $feature4==1 || $feature5==1 || $feature6==1 || $feature7==1)
                   {
-                ?>              
+                ?>       
+                <li class="sidebar-item">
+                  <a href="../Reports/daily-summary.php" class="sidebar-link sidebar-link2">
+                    <div class="round-16 d-flex align-items-center justify-content-center">
+                      <i class="ti ti-circle"></i>
+                    </div>
+                    <span class="hide-menu">Daily Summary</span>
+                  </a>
+                </li>       
                 <li class="sidebar-item">
                   <a href="javascript:void(0)" class="sidebar-link has-arrow sidebar-link2">
                     <div class="round-16 d-flex align-items-center justify-content-center">

@@ -3,10 +3,14 @@ session_start();
 $shop_id = $_SESSION['shop_id'];
 include "../../Includes/config.php";
 include "../../Model/DB_Class.php";
+include "../../Model/sales_return_class.php";
 $dbObj = new DBTransactions(); 
+$slrtObj=new Sales_return_class();
+$user_id=$_SESSION['user_id'];
 $sql="SELECT * FROM countries";
 $country_codes = $dbObj->getData($sql);
 $UserType = isset($_SESSION['UserType']) ? $_SESSION['UserType'] : 0;
+$shops=$slrtObj->selectShop($UserType,$user_id);
 
 ?>
 
@@ -35,12 +39,111 @@ $UserType = isset($_SESSION['UserType']) ? $_SESSION['UserType'] : 0;
     <link rel="stylesheet" href="../../Assets/css/styles.css">
     <link rel="stylesheet" href="../../Assets/css/head.css">
     <link rel="stylesheet" href="../../Assets/css/modal.css">
-    <link rel="stylesheet" href="../../Assets/css/create-invoice-modal.css">
+    <link rel="stylesheet" href="../../Assets/css/create-invoice-modal.css?v=2">
 
     <link rel="stylesheet" href="../../vendor/select2-develop/dist/css/select2.min.css">
     <script src="../../vendor/select2-develop/dist/js/select2.min.js"></script>
     <script src="../../Assets/jquery/toast.js"></script>
 </head>
+<script>
+function getSalesRep(SLID = null) 
+{
+    $.ajax({
+        url: '../../AJAX/WholeSaleInvoice/getSalesman.php',
+        method: 'GET',
+        dataType: 'json',
+        beforeSend: function () {
+            $("#salesperson").html(
+                '<option value="">Loading salespersons...</option>'
+            ).prop("disabled", true);
+        },
+        success: function (response) {
+            let options = '<option value="">Select salesperson</option>';
+            if (response && response.length > 0) {
+                $.each(response, function (index, salesman) {
+                    let selected = (SLID != null && SLID == salesman.id)
+                        ? 'selected'
+                        : '';
+                    options += `
+                        <option value="${salesman.id}" ${selected}>
+                            ${$("<div>").text(salesman.text).html()}
+                        </option>
+                    `;
+                });
+            }
+            $("#salesperson").html(options);
+        },
+        error: function (xhr, status, error) {
+            console.error("Salesman AJAX Error:", error);
+            console.error(xhr.responseText);
+            $("#salesperson").html(
+                '<option value="">Unable to load salespersons</option>'
+            );
+        },
+        complete: function () {
+            $("#salesperson").prop("disabled", false);
+        }
+    });
+}
+function getSalesSource(SSUID = null) 
+{
+    $.ajax({
+        url: '../../AJAX/SalesSource/getSource.php',
+        method: 'POST',
+        dataType: 'json',
+        data:{
+                type: "Active"
+            },
+        beforeSend: function () {
+            $("#salessource").html(
+                '<option value="">Loading sales source...</option>'
+            ).prop("disabled", true);
+        },
+        success: function (response) {
+            let options = '<option value="">Select sales source</option>';
+            if (response && response.length > 0) {
+                $.each(response, function (index, salesSource) {
+                    let selected = (SSUID != null && SSUID == salesSource.id)
+                        ? 'selected'
+                        : '';
+                    options += `
+                        <option value="${salesSource.id}" ${selected}>
+                            ${$("<div>").text(salesSource.source_name).html()}
+                        </option>
+                    `;
+                });
+            }
+            $("#salessource").html(options);
+        },
+        error: function (xhr, status, error) {
+            console.error("Salessource AJAX Error:", error);
+            console.error(xhr.responseText);
+        },
+        complete: function () {
+            $("#salessource").prop("disabled", false);
+        }
+    });
+}
+    
+// Initialize CKEditor after textarea elements exist
+$(document).ready(function () {
+
+    if ($("#sales_details").length && !CKEDITOR.instances.sales_details) {
+        CKEDITOR.replace("sales_details", {
+            height: 100,
+            resize_enabled: true
+        });
+    }
+
+    if ($("#invoice_remarks").length && !CKEDITOR.instances.invoice_remarks) {
+        CKEDITOR.replace("invoice_remarks", {
+            height: 100,
+            resize_enabled: true
+        });
+    }
+
+});
+</script>
 <body>
 <?php 
 $condition = $_GET["condition"];
@@ -49,14 +152,14 @@ if(!isset($condition) || empty($condition)) {
     <script>
         parent.toastr.error("Error: Condition is missing.", "Error");
         parent.$("#modal2").iziModal("close");
-    </script>
+        </script>
     <?php
 }
 $title ="";
 $subtitle ="";
-$CTID ="";
+$IHID ="";
 $action ="../../Controller/wholesaleinvoice-Controller.php";
-$btnText ="<i class='ti ti-device-floppy'></i> Create Invoice";
+$btnText ="<i class='ti ti-arrow-narrow-right'></i> Continue to Invoice";
 if($condition=="new")
 {
     $title ="Create New Invoice ";
@@ -66,6 +169,41 @@ if($condition=="new")
 }
 else if($condition=="edit")
 {
+    if(empty($_GET["IHID"]))
+    {
+        ?>
+        <script>
+            parent.toastr.error("Error: Invalid IHID.", "Error");
+            parent.$("#modal2").iziModal("close");
+        </script>
+        <?php
+    }
+    else
+    {
+        $title ="Update Invoice ";
+        $subtitle ="Select customer and update up the invoice details to continue";
+        $btnText ="<i class='ti ti-device-floppy'></i> Update Invoice";
+        $action .="?condition=$condition";
+        ?>
+        <script>
+            $(document).ready(function(){
+                $("#invoice_type, #price_type, #warehouse_id").each(function () {
+                    let field = $(this);
+
+                    // Create hidden input with the same name and value
+                    $("<input>", {
+                        type: "hidden",
+                        name: field.attr("name"),
+                        value: field.val()
+                    }).insertAfter(field);
+
+                    // Disable dropdown
+                    field.prop("disabled", true);
+                });
+            })
+        </script>
+        <?php    
+    }
     
 }
 else
@@ -123,7 +261,7 @@ else
                             Customer
                         </label>
 
-                        <select name="cmb_customer" id="cmb_customer" class="form-select" required>
+                        <select name="customers_CTID" id="cmb_customer" class="form-select" required>
                         </select>
                     </div>
 
@@ -168,10 +306,10 @@ else
                             <label for="invoice_type" class="form-label required">
                                 Invoice Type
                             </label>
-                            <select name="invoice_type" id="invoice_type"
+                            <select name="Inv_Type" id="invoice_type"
                                     class="form-select" required>
                                 <option value="1" selected>Wholesale Invoice</option>
-                                <option value="2">GUI POS Invoice</option>
+                                <option value="2">Retail Invoice</option>
                             </select>
                         </div>
 
@@ -180,9 +318,9 @@ else
                             <label for="invoice_date" class="form-label required">
                                 Invoice Date
                             </label>
-                            <input type="date" name="invoice_date" id="invoice_date"
+                            <input type="date" name="EffectiveDate" id="invoice_date"
                                 class="form-control"
-                                value="<?= date('Y-m-d') ?>" required>
+                                value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required>
                         </div>
 
                         <!-- Due Date -->
@@ -191,18 +329,29 @@ else
                                 Due Date
                             </label>
                             <input type="date" name="due_date" id="due_date"
-                                class="form-control">
+                                class="form-control" min="<?= date('Y-m-d') ?>">
                         </div>
 
                         <!-- Warehouse / Branch -->
                         <div class="col-lg-3 col-md-6">
                             <label for="warehouse_id" class="form-label required">
-                                Warehouse / Branch
+                                Select Shop
                             </label>
-                            <select name="warehouse_id" id="warehouse_id"
+                            <select name="shop_SHID" id="warehouse_id"
                                     class="form-select" required>
-                                <option value="">Select Warehouse / Branch</option>
-                                <option value="1" selected>Main Warehouse</option>
+                                <?php                                 
+                                foreach($shops AS $row)
+                                {
+                                    ?>
+                                    <option value="<?=$row["SHID"]?>" <?php 
+                                    if($row["SHID"]==$shop_id)
+                                    {
+                                        echo "selected";
+                                    }
+                                    ?>><?=$row["ShopName"]?></option>
+                                    <?php
+                                }
+                                ?>
                             </select>
                         </div>
 
@@ -223,14 +372,14 @@ else
                             <label for="salesperson" class="form-label">
                                 Salesperson
                             </label>
-                            <select name="salesperson" id="salesperson"
+                            <select name="Salesmans_SLID" id="salesperson"
                                     class="form-select">
                                 <option value="">Select salesperson</option>
                             </select>
                         </div>
 
                         <!-- Reference Number -->
-                        <div class="col-lg-6 col-md-12">
+                        <div class="col-lg-3 col-md-6">
                             <label for="reference_no" class="form-label">
                                 Reference No.
                             </label>
@@ -238,8 +387,64 @@ else
                                 class="form-control"
                                 placeholder="Enter reference number">
                         </div>
+                        <div class="col-lg-3 col-md-6">
+                            <label for="salessource" class="form-label">
+                                Sales Source
+                            </label>
+                            <select name="sales_source" id="salessource"
+                                    class="form-select">
+                                <option value="">Select sales source</option>
+                            </select>
+                        </div>
 
                     </div>
+                </div>
+            </div>
+            <!-- Sales Details & Invoice Remarks -->
+            <div class="invoice-notes-section">
+
+                <div class="row g-3">
+
+                    <!-- Sales Details -->
+                    <div class="col-lg-6 col-md-12">
+                        <div class="invoice-editor-card">
+
+                            <div class="invoice-editor-header">
+                                <div class="invoice-editor-title">
+                                    <i class="ti ti-notes"></i>
+                                    <span>Sales Details</span>
+                                </div>
+                            </div>
+
+                            <div class="invoice-editor-body">
+                                <textarea name="remarks" id="sales_details" class="form-control invoice-editor" rows="6" placeholder="Enter sales details..."></textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Invoice Remarks -->
+                    <div class="col-lg-6 col-md-12">
+                        <div class="invoice-editor-card">
+
+                            <div class="invoice-editor-header">
+                                <div class="invoice-editor-title">
+                                    <i class="ti ti-message-circle"></i>
+                                    <span>Internal Remarks</span>
+                                </div>
+                            </div>
+
+                            <div class="invoice-editor-body">
+                                <textarea name="invoice_remarks"
+                                    id="invoice_remarks"
+                                    class="form-control invoice-editor"
+                                    rows="6"
+                                    placeholder="Enter invoice remarks..."></textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
 
             </div>
@@ -264,10 +469,36 @@ else
         let $condition = "<?=$condition?>";
         let ref = "<?=$_GET['ref']?>";
         let $UserType = "<?=$UserType?>";
+        $(document).ready(function(){
+            initializegrnCustomerSelect2();
+            if($condition=="new")
+            {
+                getSalesRep(1);
+                getSalesSource();
+            }
+            else if($condition=="edit")
+            {
+                var btnHTML =`<button type="submit" class="btn modal-btn-save" id="submitBtn2">
+                <i class='ti ti-arrow-narrow-right'></i> Update and continue invoice
+            </button>`;
+                $(".modal-btn-cancel").last().after(btnHTML);
+
+            }
+            function syncInvoicePriceType(source) {
+
+                let selectedValue = $(source).val();
+
+                $("#invoice_type, #price_type").val(selectedValue);
+            }
+
+            $("#invoice_type, #price_type").on("change", function () {
+                syncInvoicePriceType(this);
+            });
+        })
         function initializegrnCustomerSelect2() {    
             $("#cmb_customer").select2({
                 ajax: {
-                    url: '../../AJAX/guiPos/getCustomers.php',
+                    url: '../../AJAX/WholeSaleInvoice/getCustomers.php',
                     dataType: 'json',
                     delay: 250,
                     cache: true,
@@ -312,12 +543,21 @@ else
 
             let CTID = $(this).val();
 
-            // Reset values
+            // Reset customer information
             $("#customer_credit_limit").val("Rs. 0.00");
             $("#customer_outstanding").val("Rs. 0.00");
 
+            $("#p_customer").stop(true, true).fadeOut(150, function () {
+                $(this).empty().show();
+            });
             // No customer selected
             if (!CTID) {
+                return;
+            }
+            if(CTID=="Add")
+            {
+                $("#btnAddCustomer").trigger("click");
+                setPredefinedCustomer("","")
                 return;
             }
 
@@ -364,9 +604,8 @@ else
                             formatCurrency(customer.OutstandingBalance)
                         ).css("color", color);
                         var txt = "";
-                        if(CTID!=1)
-                        {
-                            txt += `
+                        if (CTID != 1) {
+                            txt = `
                                 <div class="customer-action-links">
                                     <a href="../../Public/customerProfile.php?cus_id=${CTID}&ref=guipos"
                                     class="customer-action-btn profile-btn modal3-open">
@@ -384,8 +623,18 @@ else
                                 </div>
                             `;
                         }
-                        $("#p_customer").html(txt);
 
+                        // Animate existing buttons out, then insert new buttons
+                        $("#p_customer").stop(true, true).fadeOut(150, function () {
+                            $(this).html(txt);
+
+                            if (txt !== "") {
+                                $(this).show();
+                                $(this).find(".customer-action-links").addClass("show");
+                            } else {
+                                $(this).hide();
+                            }
+                        });
                     } else {
 
                         $("#customer_credit_limit, #customer_outstanding")
@@ -419,12 +668,7 @@ else
                 }
             });
 
-        });
-
-        if($condition=="new")
-        {
-            initializegrnCustomerSelect2();
-        }        
+        });      
         $(".modal-btn-cancel").on("click", function() {
             parent.$("#modal2").iziModal("close");
         });
@@ -456,6 +700,11 @@ else
         
         $("#modal2Form").on("submit", function(e){
             e.preventDefault();
+            // Sync CKEditor content with textareas
+            for (var instance in CKEDITOR.instances) {
+                CKEDITOR.instances[instance].updateElement();
+            }
+
             var url = $(this).attr("action")
             var formData = new FormData(this);
             let submitter = e.originalEvent.submitter;
@@ -483,14 +732,22 @@ else
                     if(response.status === 1)
                     {
                         parent.toastr.success(response.message, "Success");
-
+                        var invData = response.invData[0];
+                        var IHID = invData.IHID;
+                        var BillNo = invData.BillNo;
                         // Optional
                         setTimeout(() => {
-                            if(ref=="AddExpense")
+                            if($condition=="new")
                             {
-                                parent.fetchExpenseData();    
-                                parent.fetchExpenseSummary();    
-                                parent.fetchExpenseCharts();    
+                                const redirectUrl = new URL(
+                                    "../Public/edit-invoice.php",
+                                    parent.window.location.href
+                                );
+
+                                redirectUrl.searchParams.set("IHID", IHID);
+                                redirectUrl.searchParams.set("BillNo", BillNo);
+
+                                parent.window.location.href = redirectUrl.href;
                             }
                             parent.$("#modal2").iziModal("close");
                         }, 300);
@@ -509,7 +766,7 @@ else
                     $("#submitBtn").prop("disabled", false).html(btnHTML1);
                     console.log("AJAX Error:", status, error);
                     console.log("Response:", xhr.responseText);
-                    parent.toastr.error("An error occurred while creating Expense Type.","Error");
+                    parent.toastr.error("An error occurred while creating invoice.","Error");
                 }
             })
         });

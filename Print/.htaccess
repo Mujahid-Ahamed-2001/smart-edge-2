@@ -7,5 +7,6 @@ RewriteCond %{REQUEST_FILENAME} !-d
 
 # Print Quote URL
 RewriteRule ^print-quote-([A-Za-z0-9_-]+)/?$ print-quote.php?quotation_no=$1 [NC,L,QSA]
+RewriteRule ^invoice-([A-Za-z0-9_-]+)/?$ print-invoice.php?BillNo=$1 [NC,L,QSA]
 RewriteRule ^daily-summary-([A-Za-z0-9_-]+)/?$ daily-summary.php?start_date=$1 [NC,L,QSA]
 RewriteRule ^daily-summary2-([A-Za-z0-9_-]+)/?$ daily-summary2.php?start_date=$1 [NC,L,QSA]

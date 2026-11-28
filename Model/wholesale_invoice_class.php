@@ -256,15 +256,144 @@ class wholesale_invoice extends Dbh
             die("Error: Unable to Select Batch: " . $e->getMessage());
         }//catch
     }
+    public function createInvoiceWithSequence($shop_id, array $dataParams, $formattedDate, $invoice_remarks="")
+    {
+        $pdo = $this->connect();
 
+        try {
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo->beginTransaction();
+
+            // 1. Ensure a sequence record exists for this shop.
+            // The unique index on shop_id makes this safe for concurrent requests.
+            $sql = "INSERT INTO docno (shop_id, ws_no)
+                    VALUES (?, 0)
+                    ON DUPLICATE KEY UPDATE shop_id = VALUES(shop_id)";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$shop_id]);
+
+            // 2. Lock this shop's sequence row until the transaction finishes.
+            $sql = "SELECT ws_no
+                    FROM docno
+                    WHERE shop_id = ?
+                    FOR UPDATE";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$shop_id]);
+
+            $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$doc) {
+                throw new Exception("Unable to retrieve invoice sequence.");
+            }
+
+            // 3. Generate the next sequence number.
+            $ws_no = (int)$doc["ws_no"] + 1;
+            $ws_nos = $this->getSequence($ws_no);
+
+            // 4. Get the invoice prefix.
+            $sql = "SELECT WbillNoHeader
+                    FROM salesettings
+                    WHERE shop_id = ?
+                    ORDER BY SSID DESC
+                    LIMIT 1";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$shop_id]);
+
+            $settings = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            $prefix = !empty($settings["WbillNoHeader"])
+                ? $settings["WbillNoHeader"]
+                : "INV";
+
+            $BillNo = $prefix . $formattedDate . "-" . $ws_nos;
+
+            // 5. Update the sequence inside the same transaction.
+            $sql = "UPDATE docno
+                    SET ws_no = ?
+                    WHERE shop_id = ?";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$ws_no, $shop_id]);
+
+            // 6. Add the generated invoice numbers to the invoice data.
+            $dataParams["BillNo"] = $BillNo;
+            $dataParams["InvoiceNo"] = $BillNo;
+
+            // 7. Insert the invoice using this same PDO connection.
+            $columns = [];
+            $placeholders = [];
+            $values = [];
+
+            foreach ($dataParams as $column => $value) {
+                if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $column)) {
+                    throw new InvalidArgumentException("Invalid column name.");
+                }
+
+                $columns[] = "`$column`";
+                $placeholders[] = "?";
+                $values[] = $value;
+            }
+
+            $sql = "INSERT INTO invoiceheader (" .
+                implode(", ", $columns) .
+                ") VALUES (" .
+                implode(", ", $placeholders) .
+                ")";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($values);
+
+            $IHID = (int)$pdo->lastInsertId();
+
+            if ($IHID <= 0) {
+                throw new Exception("Invoice insertion failed.");
+            }
+
+            // 8. Fetch the newly created invoice.
+            $sql = "SELECT *
+                    FROM invoiceheader
+                    WHERE IHID = ?";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$IHID]);
+
+            $invData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            // 9. Commit both the invoice and sequence update together.
+            $pdo->commit();
+            $this->invoice_remark("Invoice Created",$dataParams["user_USID"],$IHID);
+            if(!empty($invoice_remarks))
+            {
+                $this->invoice_remark($invoice_remarks,$dataParams["user_USID"],$IHID);
+            }            
+
+            return [
+                "IHID" => $IHID,
+                "BillNo" => $BillNo,
+                "invData" => $invData
+            ];
+
+        } catch (Throwable $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
     public function select_docno($shop_id)
     {
         try 
         {
-            $sql="SELECT * FROM `docno` WHERE shop_id='$shop_id';";
+            $sql = "SELECT * FROM `docno` WHERE shop_id = ? LIMIT 1";
             $stmt = $this->connect()->prepare($sql);
-            $stmt->execute();
-            return $stmt->fetchAll();
+            $stmt->execute([$shop_id]);
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }//try 
         catch (PDOException $e) 
         {
@@ -274,7 +403,7 @@ class wholesale_invoice extends Dbh
 
     public function getSequence($num) 
     {
-        return sprintf("%'.06d", $num);
+        return sprintf("%'.03d", $num);
     }
 
     public function getSaleSettings($shop_id)
@@ -378,21 +507,27 @@ class wholesale_invoice extends Dbh
         }//catch
     }
 
-    public function invoice_remark($remarks,$user,$invoice_header_id,$from_invoice=0)
+    public function invoice_remark($remarks, $user, $invoice_header_id, $from_invoice = 0)
     {
-        try 
-        {
-            $date=date("Y-m-d H:i:s");
-            $sql="INSERT INTO `invoice_remarks`(`remarks`, `from_invoice`, `user_USID`, `invoiceheader_IHID`, `date_time`) VALUES ('$remarks','$from_invoice','$user','$invoice_header_id','$date');";
+        try {
+            $sql = "INSERT INTO invoice_remarks
+                    (remarks, from_invoice, user_USID, invoiceheader_IHID, date_time)
+                    VALUES (?, ?, ?, ?, ?)";
+
             $stmt = $this->connect()->prepare($sql);
-            $stmt->execute();
-            return true;
-        }//try 
-        catch (PDOException $e) 
-        {
-            return "Error: Unable to insert data invoice_remarks: " . $e->getMessage();
-            // die("Error: Unable to insert data invoice_remarks: " . $e->getMessage());
-        }//catch
+
+            return $stmt->execute([
+                $remarks,
+                $from_invoice,
+                $user,
+                $invoice_header_id,
+                date("Y-m-d H:i:s")
+            ]);
+
+        } catch (PDOException $e) {
+            error_log("Invoice Remark Error: " . $e->getMessage());
+            return false;
+        }
     }
 
     public function updateremarks($IRID, $remarks)

@@ -8,3 +8,6 @@ Receipts/RCP_000001.php
 Receipts/RCP_000002.php
 Includes/config.php
 Assets/uploads/
+db/
+db/changes.sql
+db/smart_edge_next_edge.sql

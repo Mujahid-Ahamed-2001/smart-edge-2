@@ -1694,7 +1694,7 @@
 
 .text-right {
 
-    text-align: right;
+    text-align: right !important;
 }
 
 
@@ -3147,4 +3147,731 @@
     width: 20px;
     height: 20px;
     border-width: 2px;
+}
+
+
+/* =========================================================
+   Expense Summary Section
+========================================================= */
+
+.daily-expense-summary-section {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.expense-summary-card {
+    width: 100%;
+    padding: 18px;
+}
+
+
+/* Header */
+
+.expense-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.expense-summary-title-icon {
+    color: #F04438;
+    background: #FFF1F0;
+}
+
+.expense-summary-total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.expense-summary-total span {
+    font-size: 11px;
+    color: #667085;
+}
+
+.expense-summary-total strong {
+    font-size: 20px;
+    font-weight: 700;
+    color: #101828;
+}
+
+
+/* Overview Grid */
+
+.expense-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.expense-overview-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.expense-overview-red {
+    background: #FFF1F0;
+}
+
+.expense-overview-blue {
+    background: #EFF8FF;
+}
+
+.expense-overview-purple {
+    background: #F4F3FF;
+}
+
+.expense-overview-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    font-size: 19px;
+    color: #F04438;
+}
+
+.expense-overview-blue .expense-overview-icon {
+    color: #1570EF;
+}
+
+.expense-overview-purple .expense-overview-icon {
+    color: #6941C6;
+}
+
+.expense-overview-box > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.expense-overview-box span {
+    font-size: 11px;
+    color: #475467;
+}
+
+.expense-overview-box strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: #101828;
+    overflow-wrap: anywhere;
+}
+
+
+/* Main Body */
+
+.expense-summary-body {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #EAECF0;
+}
+
+.expense-category-section,
+.expense-recent-section {
+    min-width: 0;
+}
+
+.expense-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.expense-section-heading h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #101828;
+    margin: 0;
+}
+
+.expense-section-heading > span {
+    font-size: 11px;
+    color: #667085;
+}
+
+
+/* Category Breakdown */
+
+.expense-category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.expense-category-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.expense-category-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.expense-category-name {
+    font-size: 12px;
+    color: #475467;
+}
+
+.expense-category-info strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: #101828;
+}
+
+.expense-category-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.expense-category-progress-bar {
+    height: 8px;
+    flex: 1;
+    overflow: hidden;
+    background: #F2F4F7;
+    border-radius: 20px;
+}
+
+.expense-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.expense-progress-green {
+    background: #12B76A;
+}
+
+.expense-progress-blue {
+    background: #2E90FA;
+}
+
+.expense-progress-purple {
+    background: #875BF7;
+}
+
+.expense-progress-orange {
+    background: #F79009;
+}
+
+.expense-category-progress > span {
+    min-width: 40px;
+    text-align: right;
+    font-size: 10px;
+    color: #667085;
+}
+
+
+/* Recent Expenses */
+
+.expense-view-all {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1570EF;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.expense-view-all:hover {
+    color: #175CD3;
+    text-decoration: underline;
+}
+
+.expense-recent-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.expense-recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 380px;
+}
+
+.expense-recent-table thead {
+    background: #F2F4F7;
+}
+
+.expense-recent-table th {
+    padding: 10px 9px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #475467;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.expense-recent-table td {
+    padding: 12px 9px;
+    font-size: 11px;
+    color: #344054;
+    border-bottom: 1px solid #EAECF0;
+    white-space: nowrap;
+}
+
+.expense-recent-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.expense-recent-table .expense-description {
+    font-weight: 500;
+    color: #101828;
+}
+
+.expense-category-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #F2F4F7;
+    color: #475467;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+
+/* Responsive */
+
+@media (max-width: 991px) {
+
+    .expense-summary-body {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .expense-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-summary-header {
+        align-items: flex-start;
+    }
+
+    .expense-summary-total strong {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .expense-summary-card {
+        padding: 13px;
+    }
+
+    .expense-summary-header {
+        flex-direction: column;
+    }
+
+    .expense-summary-total {
+        align-items: flex-start;
+    }
+
+}
+
+/* Expense Summary Loading */
+
+.expense-summary-card {
+    position: relative;
+}
+
+.expense-summary-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+}
+
+.expense-summary-loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #475467;
+}
+
+/* =========================================================
+   CASH COUNTER SUMMARY
+========================================================= */
+
+.cash-counter-card {
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.cash-counter-subtitle {
+    color: #87909f;
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.cash-counter-count {
+    background: #f1efff;
+    color: #6b4eff;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cash-counter-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+    padding: 0 12px;
+}
+
+.cash-counter-overview-item {
+    background: #f8f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.cash-counter-overview-item span {
+    color: #778092;
+    font-size: 12px;
+}
+
+.cash-counter-overview-item strong {
+    color: #252d3a;
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.cash-counter-details {
+    border-top: 1px solid #edf0f5;
+    padding: 18px;
+}
+
+.cash-counter-details-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.cash-counter-details-heading h4 {
+    margin: 0;
+    color: #293142;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cash-counter-details-heading span {
+    color: #9299a6;
+    font-size: 11px;
+}
+
+.cash-counter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cash-counter-item {
+    border: 1px solid #e9edf3;
+    border-radius: 10px;
+    padding: 16px;
+    background: #fff;
+}
+
+.cash-counter-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.cash-counter-item-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cash-counter-item-title strong {
+    color: #293142;
+    font-size: 14px;
+}
+
+.cash-counter-item-title span {
+    color: #9299a6;
+    font-size: 11px;
+}
+
+.cash-counter-status {
+    background: #e9f8ef;
+    color: #18864b;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cash-counter-item-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.cash-counter-item-value {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cash-counter-item-value span {
+    color: #87909f;
+    font-size: 11px;
+}
+
+.cash-counter-item-value strong {
+    color: #293142;
+    font-size: 13px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.cash-counter-empty {
+    padding: 28px 15px;
+    text-align: center;
+    color: #9299a6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.cash-counter-empty i {
+    font-size: 28px;
+}
+
+.cash-counter-total-section {
+    background: #f8f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 18px;
+}
+
+.cash-counter-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.cash-counter-total-row span {
+    color: #697386;
+    font-size: 12px;
+}
+
+.cash-counter-total-row strong {
+    color: #293142;
+    font-size: 14px;
+}
+
+.cash-counter-total-difference {
+    border-top: 1px solid #e5e9f0;
+    margin-top: 8px;
+    padding-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cash-counter-total-difference div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cash-counter-total-difference span {
+    color: #293142;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cash-counter-total-difference small {
+    color: #9299a6;
+    font-size: 10px;
+}
+
+.cash-counter-total-difference strong {
+    color: #18864b;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.cash-counter-total-difference strong.negative {
+    color: #dc4545;
+}
+
+@media (max-width: 991px) {
+    .cash-counter-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cash-counter-item-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575px) {
+    .cash-counter-overview {
+        gap: 8px;
+    }
+
+    .cash-counter-overview-item {
+        padding: 12px;
+    }
+
+    .cash-counter-overview-item strong {
+        font-size: 14px;
+    }
+
+    .cash-counter-item {
+        padding: 12px;
+    }
+
+    .cash-counter-item-header {
+        align-items: flex-start;
+    }
+
+    .cash-counter-details-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cash-counter-total-difference strong {
+        font-size: 15px;
+    }
+}
+.cash-counter-card {
+    position: relative;
+}
+
+.cash-counter-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+}
+
+.cash-counter-loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #667085;
+    font-size: 13px;
+}
+
+.cash-counter-item-value strong.negative {
+    color: #dc4545;
+}
+
+.cash-counter-item-value strong.positive {
+    color: #18864b;
+}
+
+.cash-counter-item-value strong.equal {
+    color: #18864b;
+}
+
+/* =========================================================
+   CASH COUNTER RESPONSIVE ALIGNMENT
+========================================================= */
+
+/* Overview cards */
+
+@container (max-width: 650px) {
+    .cash-counter-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+@container (max-width: 350px) {
+    .cash-counter-overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Individual counter details */
+
+@container (max-width: 650px) {
+    .cash-counter-item-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        row-gap: 14px;
+    }
+}
+
+@container (max-width: 350px) {
+    .cash-counter-item-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Header alignment */
+
+@container (max-width: 400px) {
+    .cash-counter-details-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cash-counter-total-difference {
+        align-items: flex-start;
+    }
+}
+.cash-counter-empty {
+    min-height: 150px;
+    justify-content: center;
+    box-sizing: border-box;
 }

@@ -1,7 +1,9 @@
 <?php
 date_default_timezone_set("Asia/Colombo");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 include "../Includes/config.php";
 
 include "../Model/DB_Class.php";

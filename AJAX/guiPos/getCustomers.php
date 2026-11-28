@@ -10,7 +10,7 @@ if($_GET['type'] == 'item_search')
 {
     $txt_search = !empty($_GET['search']) ? $_GET['search']: '';
 
-    $sql = "SELECT * FROM customers WHERE concat(CustName, CustContact) LIKE '%$txt_search%' ";
+    $sql = "SELECT * FROM customers WHERE (CONCAT(CustName, ' ', CustContact) LIKE '%$txt_search%' OR CustEmail LIKE '%$txt_search%') AND ( CustStat = 1 OR CTID = 1 );";
 
     // if(!isset($_GET['status']) && empty($_GET['status'])) {
     //     $sql .= " AND CustStat=1";
