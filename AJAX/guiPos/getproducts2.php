@@ -19,350 +19,157 @@ $is_minus=$shopdata[0]["is_minus"];
 $add="";
 $is_expire = $shopdata[0]["is_expire"] ?? false;
 $date=date("Y-m-d");
-if(isset($_GET["allproducts"]))
-{
-    $sql = "SELECT * FROM `products` p 
-        LEFT JOIN subcategories sc ON sc.SCID=p.Subcategories_SCID
-        WHERE p.ProductStat=1  ORDER BY p.ItemName,p.ItemType ASC;";
-    $productData = $dbObj->getData($sql); 
-    
+// Product listing: all products, category filtering, and text search.
+// Inventory is displayed for the selected shop only. No stock/expiry validation
+// is applied here; product visibility is controlled by ProductStat.
+$isAllProducts = isset($_GET["allproducts"]);
+$isProductListing = $isAllProducts || (
+    !isset($_GET["product_id"]) &&
+    (isset($_GET["subcat"]) || isset($_GET["value"]))
+);
 
-    $procount=0;
-    foreach ($productData as $row) 
-    {
-        $product_id=$row["PDID"];
-        if($row["ItemType"]=="P")
-        {
-            $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i WHERE i.`products_PDID` ='$product_id' AND i.shop_SHID='$shop_id' GROUP BY i.`products_PDID`";
-            if($is_expire)
-            {
-                $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i 
-                INNER JOIN pricehistory ph ON ph.Inventory_INID = i.INID
-                WHERE i.`products_PDID` ='$product_id' AND i.shop_SHID='$shop_id' 
-                    AND (ph.ExpDate IS NULL OR ph.ExpDate = '0000-00-00' OR ph.ExpDate > '$date')                
-                GROUP BY i.`products_PDID`";
-            }
-            if($is_commonStock==1)
-            {
-                $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i 
-                INNER JOIN shop s ON s.SHID=i.shop_SHID
-                WHERE i.`products_PDID` ='$product_id' AND s.Company_CMID='$company_id' GROUP BY i.`products_PDID`";
-                if($is_expire)
-                {
-                    $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i 
-                    INNER JOIN pricehistory ph ON ph.Inventory_INID = i.INID
-                    INNER JOIN shop s ON s.SHID=i.shop_SHID
-                    WHERE i.`products_PDID` ='$product_id' AND s.Company_CMID='$company_id' 
-                        AND (ph.ExpDate IS NULL OR ph.ExpDate = '0000-00-00' OR ph.ExpDate > '$date')
-                    GROUP BY i.`products_PDID`";
-                }
-            }
-            $inventoryData = $dbObj->getData($sql); 
-            if(isset($inventoryData[0]["CurrentQty"]) && $inventoryData[0]["CurrentQty"] > 0)
-            {
-                $filepath="../Assets/Images/prod_images/".$row['ProdImage'];
-                if(!empty($row[0]['ProdImage']))
-                {
-                    $filepath="../Assets/Images/prod_images/".$row['ProdImage'];
-                }
-                else
-                {
-                    $filepath="../Assets/no-image-2.jpg";
-                }
-                if(!file_exists("../".$filepath))
-                {
-                    $filepath="../Assets/no-image-2.jpg";
-                }
-                $procount+=1;
-                $inventoryData['CurrentQty'] = $inventoryData[0]['CurrentQty'] * $row['UnitConversion'];
-                ?>
-                <div class="product-card product mb-2">
-                    <div class="d-none">
-                        <input type="hidden" name="" id="productid" value="<?=$row["PDID"]?>">
-                    </div>
-                    <div class="product-image">
-                        <img src="<?=$filepath?>" class="pro-image">
-                    </div>
-                    <div class="product-body">
-                        <h6 class="product-title" title="<?=htmlspecialchars($row["ItemName"])?>">
-                            <?=$row["ItemName"]?>
-                        </h6>
-                        <div class="product-meta">
-                            <div>
-                                <span>Barcode</span>
-                                <strong><?=$row["Barcode"]?></strong>
-                            </div>
-                            <div>
-                                <span>Sub Category</span>
-                                <strong><?=$row["SubCatName"]?></strong>
-                            </div>
-                            <div>
-                                <span>Type</span>
-                                <strong>
-                                    <?php
-                                    if($row["ItemType"]=="P")
-                                    {
-                                        echo "Product";
-                                    }
-                                    else
-                                    {
-                                        echo "Service";
-                                    }?>
-                                </strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php
-            }
-            else
-            {
-                if($is_minus==1)
-                {
-                   
+if ($isProductListing) {
 
-                    $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i WHERE i.`products_PDID` ='$product_id' AND (i.shop_SHID='$shop_id' OR i.is_default=1) GROUP BY i.`products_PDID` LIMIT 1";
-                    if($is_commonStock==1)
-                    {
-                        $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i 
-                        INNER JOIN shop s ON s.SHID=i.shop_SHID
-                        WHERE i.`products_PDID` ='$product_id' AND s.Company_CMID='$company_id' GROUP BY i.`products_PDID` LIMIT 1";
-                    }
-                    $inventoryData = $dbObj->getData($sql); 
-                    if(isset($inventoryData[0]["CurrentQty"]))
-                    {
-                        $filepath="../Assets/Images/prod_images/$row[ProdImage]";
-                        if(isset($row["ProdImage"]) && $row["ProdImage"]!="" && file_exists("../".$filepath))
-                        {
-                            $filepath="../Assets/Images/prod_images/$row[ProdImage]";
-                        }
-                        else
-                        {
-                            $filepath="../Assets/no-image-2.jpg";
-                        }
-                        $procount+=1;
-                        $inventoryData['CurrentQty'] = $inventoryData[0]['CurrentQty'] * $row['UnitConversion'];
-                        ?>
-                        <div class="product-card product mb-2 subcat-<?=$row["SCID"]?>">
-                            <div class="d-none">
-                                <input type="hidden" name="" id="productid" value="<?=$row["PDID"]?>">
-                            </div>
-                            <div class="product-image">
-                                <img src="<?=$filepath?>" class="pro-image">
-                            </div>
-                            <div class="product-body">
-                                <h6 class="product-title" title="<?=htmlspecialchars($row["ItemName"])?>">
-                                    <?=$row["ItemName"]?>
-                                </h6>
-                                <div class="product-meta">
-                                    <div>
-                                        <span>Barcode</span>
-                                        <strong><?=$row["Barcode"]?></strong>
-                                    </div>
-                                    <div>
-                                        <span>Sub Category</span>
-                                        <strong><?=$row["SubCatName"]?></strong>
-                                    </div>
-                                    <div>
-                                        <span>Type</span>
-                                        <strong>
-                                            <?php
-                                            if($row["ItemType"]=="P")
-                                            {
-                                                echo "Product";
-                                            }
-                                            else
-                                            {
-                                                echo "Service";
-                                            }?>
-                                        </strong>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <?php
-                    }
-                    else
-                    {
-        
-                    }
-                }
-                else
-                {
-        
-                }    
-            }
-        }
-        else
-        {
-            $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i WHERE i.`products_PDID` ='$product_id' AND (i.shop_SHID='$shop_id' OR i.is_default=1) GROUP BY i.`products_PDID` LIMIT 1";
-            if($is_commonStock==1)
-            {
-                $sql="SELECT *, SUM(CurrentQty) AS CurrentQty  FROM `inventory` i 
-                INNER JOIN shop s ON s.SHID=i.shop_SHID
-                WHERE i.`products_PDID` ='$product_id' AND s.Company_CMID='$company_id' GROUP BY i.`products_PDID` LIMIT 1";
-            }
-            $inventoryData = $dbObj->getData($sql); 
-            if(isset($inventoryData[0]["CurrentQty"]))
-            {
-                $filepath="../Assets/Images/prod_images/$row[ProdImage]";
-                if(isset($row["ProdImage"]) && $row["ProdImage"]!="" && file_exists("../".$filepath))
-                {
-                    $filepath="../Assets/Images/prod_images/$row[ProdImage]";
-                }
-                else
-                {
-                    $filepath="../Assets/no-image-2.jpg";
-                }
-                $procount+=1;
-                $inventoryData['CurrentQty'] = $inventoryData[0]['CurrentQty'] * $row['UnitConversion'];
-                ?>
-                <div class="product-card product mb-2 subcat-<?=$row["SCID"]?>">
-                    <div class="d-none">
-                        <input type="hidden" name="" id="productid" value="<?=$row["PDID"]?>">
-                    </div>
-                    <div class="product-image">
-                        <img src="<?=$filepath?>" class="pro-image">
-                    </div>
-                    <div class="product-body">
-                        <h6 class="product-title" title="<?=htmlspecialchars($row["ItemName"])?>">
-                            <?=$row["ItemName"]?>
-                        </h6>
-                        <div class="product-meta">
-                            <div>
-                                <span>Barcode</span>
-                                <strong><?=$row["Barcode"]?></strong>
-                            </div>
-                            <div>
-                                <span>Sub Category</span>
-                                <strong><?=$row["SubCatName"]?></strong>
-                            </div>
-                            <div>
-                                <span>Type</span>
-                                <strong>
-                                    <?php
-                                    if($row["ItemType"]=="P")
-                                    {
-                                        echo "Product";
-                                    }
-                                    else
-                                    {
-                                        echo "Service";
-                                    }?>
-                                </strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php
-            }
-            else
-            {
-        
-            }
-        }
-        
-        
-    }
-    ?>
-    <script>
-        $("#procount").text("<?=$procount?>");
-    </script>
-    <?php
-}
-else if(!isset($_GET["product_id"]) && (isset($_GET["subcat"]) || isset($_GET["value"])))
-{
-    $join ="";
-    if(!empty($_GET["subcat"]))
-    {
-        $subcat = $_GET["subcat"];
-        $join=" INNER JOIN subcategories sc ON sc.SCID=p.Subcategories_SCID ";
-        $add.=" AND sc.SCID='$subcat'";
-    }
-    if(!empty($_GET["value"]))
-    {
-        $txt_search=$_GET["value"];
-        $add.=" AND concat(p.Barcode, p.ItemName) LIKE '%".$txt_search."%'";
-    }
-    $sql = "SELECT * FROM `products` p 
-        $join
-        WHERE p.ProductStat=1 $add  ORDER BY p.ProdImage DESC;";
-    $productData = $dbObj->getData($sql); 
-    
+    $shopId = (int) $shop_id;
+    $where = "";
 
+    if (!$isAllProducts && !empty($_GET["subcat"])) {
+        $subcatId = (int) $_GET["subcat"];
+        $where .= " AND p.Subcategories_SCID = $subcatId ";
+    }
+
+    if (!$isAllProducts && isset($_GET["value"]) && trim($_GET["value"]) !== "") {
+        // Escape the search text for the existing getData() query interface.
+        $searchText = addslashes(trim($_GET["value"]));
+        $where .= " AND CONCAT(COALESCE(p.Barcode, ''), COALESCE(p.ItemName, '')) LIKE '%$searchText%' ";
+    }
+
+    $orderBy = $isAllProducts
+        ? "p.ItemName ASC, p.ItemType ASC"
+        : "p.ProdImage DESC";
+
+    // Both subqueries are independent:
+    // 1. Quantity sums all inventory rows belonging to this shop/product.
+    // 2. Price takes the latest price history row belonging to this shop/product.
+    // If no inventory/price history exists, use products.ProdSellPrice.
+    $sql = "SELECT
+                p.*,
+                sc.SCID AS SCID,
+                sc.SubCatName,
+
+                COALESCE(
+                    (
+                        SELECT SUM(i.CurrentQty)
+                        FROM inventory i
+                        WHERE i.products_PDID = p.PDID
+                        AND i.shop_SHID = $shopId
+                    ),
+                    0
+                ) AS CurrentQty,
+
+                COALESCE(
+                    (
+                        SELECT ph.SellingPrice
+                        FROM inventory i2
+                        INNER JOIN pricehistory ph
+                            ON ph.Inventory_INID = i2.INID
+                        WHERE i2.products_PDID = p.PDID
+                        AND i2.shop_SHID = $shopId
+                        ORDER BY ph.EffectiveDate DESC, ph.PHID DESC
+                        LIMIT 1
+                    ),
+                    p.ProdSellPrice,
+                    0
+                ) AS SellingPrice
+
+            FROM products p
+            LEFT JOIN subcategories sc
+                ON sc.SCID = p.Subcategories_SCID
+            WHERE p.ProductStat = 1
+            $where
+            ORDER BY $orderBy";
+
+    $productData = $dbObj->getData($sql);
     $procount = 0;
 
-    foreach ($productData as $row) {
-        $productId = (int) $row['PDID'];
-        $isProduct = $row['ItemType'] === 'P';
+    if (!empty($productData)) {
+        foreach ($productData as $row) {
 
-        // if (!$isProduct) {
-        //     if ($is_commonStock == 1) {
-        //         $sql = "SELECT SUM(i.CurrentQty) AS CurrentQty
-        //                 FROM inventory i
-        //                 INNER JOIN shop s ON s.SHID = i.shop_SHID
-        //                 WHERE i.products_PDID = $productId
-        //                 AND s.Company_CMID = " . (int) $company_id;
-        //     } else {
-        //         $sql = "SELECT SUM(i.CurrentQty) AS CurrentQty
-        //                 FROM inventory i
-        //                 WHERE i.products_PDID = $productId
-        //                 AND (i.shop_SHID = " . (int) $shop_id . " OR i.is_default = 1)";
-        //     }
+            $productId = (int) $row['PDID'];
+            $isProduct = ($row['ItemType'] === 'P');
 
-        //     $inventoryData = $dbObj->getData($sql);
-
-        //     if (!isset($inventoryData[0]['CurrentQty'])) {
-        //         continue;
-        //     }
-        // }
-
-        $filepath = '../Assets/no-image-2.jpg';
-
-        if (!empty($row['ProdImage'])) {
-            $productImage = '../Assets/Images/prod_images/' . $row['ProdImage'];
-
-            if (file_exists('../' . $productImage)) {
-                $filepath = $productImage;
+            // Apply the product's unit conversion to the displayed quantity,
+            // matching the previous all-products listing behaviour.
+            $unitConversion = (float) ($row['UnitConversion'] ?? 1);
+            if ($unitConversion <= 0) {
+                $unitConversion = 1;
             }
-        }
 
-        $procount++;
-        ?>
-        <div class="product-card product mb-2 subcat-<?= (int) $row['SCID'] ?>">
-            <div class="d-none">
-                <input type="hidden" id="productid" value="<?= $productId ?>">
-            </div>
+            $CurrentQty = (float) ($row['CurrentQty'] ?? 0) * $unitConversion;
+            $CurrentQty2 = number_format($CurrentQty, 2, ".", ",");
 
-            <div class="product-image">
-                <img src="<?= htmlspecialchars($filepath, ENT_QUOTES, 'UTF-8') ?>" class="pro-image">
-            </div>
+            $ProdSellPrice = (float) ($row['SellingPrice'] ?? $row['ProdSellPrice'] ?? 0);
+            $ProdSellPrice2 = number_format($ProdSellPrice, 2, ".", ",");
 
-            <div class="product-body">
-                <?php $itemName = htmlspecialchars($row['ItemName'], ENT_QUOTES, 'UTF-8'); ?>
-                <h6 class="product-title" title="<?= $itemName ?>"><?= $itemName ?></h6>
+            // Product image fallback.
+            $filepath = '../Assets/no-image-2.jpg';
 
-                <div class="product-meta">
-                    <div>
-                        <span>Barcode</span>
-                        <strong><?= htmlspecialchars($row['Barcode'] ?? '', ENT_QUOTES, 'UTF-8') ?></strong>
-                    </div>
-                    <div>
-                        <span>Sub Category</span>
-                        <strong><?= htmlspecialchars($row['SubCatName'], ENT_QUOTES, 'UTF-8') ?></strong>
-                    </div>
-                    <div>
-                        <span>Type</span>
-                        <strong><?= $isProduct ? 'Product' : 'Service' ?></strong>
+            if (!empty($row['ProdImage'])) {
+                $productImage = '../Assets/Images/prod_images/' . $row['ProdImage'];
+                if (file_exists('../' . $productImage)) {
+                    $filepath = $productImage;
+                }
+            }
+
+            $procount++;
+
+            $itemName = htmlspecialchars($row['ItemName'] ?? '', ENT_QUOTES, 'UTF-8');
+            $barcode = htmlspecialchars($row['Barcode'] ?? '', ENT_QUOTES, 'UTF-8');
+            $subCatName = htmlspecialchars($row['SubCatName'] ?? '', ENT_QUOTES, 'UTF-8');
+            $safeImagePath = htmlspecialchars($filepath, ENT_QUOTES, 'UTF-8');
+            ?>
+            <div class="product-card product mb-2 subcat-<?= (int) ($row['SCID'] ?? 0) ?>">
+                <div class="d-none">
+                    <input type="hidden" id="productid" value="<?= $productId ?>">
+                </div>
+
+                <div class="product-image">
+                    <img src="<?= $safeImagePath ?>" class="pro-image">
+                </div>
+
+                <div class="product-body">
+                    <h6 class="product-title" title="<?= $itemName ?>"><?= $itemName ?></h6>
+
+                    <div class="product-meta">
+                        <div>
+                            <span>Barcode</span>
+                            <strong><?= $barcode ?></strong>
+                        </div>
+                        <div>
+                            <span>Sub Category</span>
+                            <strong><?= $subCatName ?></strong>
+                        </div>
+                        <div>
+                            <span>Type</span>
+                            <strong><?= $isProduct ? 'Product' : 'Service' ?></strong>
+                        </div>
+                        <div>
+                            <span>Selling Price:</span>
+                            <strong><?= $ProdSellPrice2 ?></strong>
+                        </div>
+                        <div>
+                            <span>Available Qty:</span>
+                            <strong><?= $CurrentQty2 ?></strong>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <?php
+            <?php
+        }
     }
     ?>
     <script>
-        $("#procount").text("<?=$procount?>");
+        $("#procount").text("<?= $procount ?>");
     </script>
     <?php
 }

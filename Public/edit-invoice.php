@@ -224,7 +224,16 @@ include '../Includes/authcheck.php';
                                             <option value="">Select sales source</option>
                                         </select>
                                     </div>
-
+                                    <div class="col-lg-3 col-md-6">
+                                        <label for="deliveryPartner" class="form-label">
+                                            Return No
+                                        </label>
+                                        <select name="deliveryPartner"
+                                                id="deliveryPartner"
+                                                class="form-select">
+                                            <option value="">Return No</option>
+                                        </select>
+                                    </div>
                                     <!-- Delivery -->
                                     <div class="col-lg-1 col-md-3">
                                         <div class="invoice-delivery-wrapper form-check form-switch">
@@ -246,6 +255,7 @@ include '../Includes/authcheck.php';
                                             <option value="">Select delivery partner</option>
                                         </select>
                                     </div>
+                                    
 
                                 </div>
 
@@ -729,7 +739,7 @@ include '../Includes/authcheck.php';
 
                                     <div class="invoice-summary-row">
 
-                                        <span>Gross Amount</span>
+                                        <span>Sub Total Amount</span>
 
                                         <strong id="grossAmount">18,990.00</strong>
 
@@ -747,16 +757,15 @@ include '../Includes/authcheck.php';
 
                                     <div class="invoice-summary-row">
 
-                                        <span>Percent Discount</span>
+                                        <span>Invoice Discount</span>
 
                                         <div class="invoice-summary-input-group">
 
-                                            <input type="number"
-                                                id="percentDiscount"
-                                                value="0.00"
-                                                step="0.01">
-
-                                            <span>%</span>
+                                            <input type="number" id="discVal" value="0.00" step="0.01">
+                                            <select name="" id="discType" class="form-select">
+                                                <option value="1">%</option>
+                                                <option value="2">Rs.</option>
+                                            </select>
 
                                             <strong id="percentDiscountAmount">0.00</strong>
 
@@ -767,7 +776,7 @@ include '../Includes/authcheck.php';
 
                                     <div class="invoice-summary-row">
 
-                                        <span>Fixed Discount</span>
+                                        <span>Total Discount</span>
 
                                         <strong id="fixedDiscount">0.00</strong>
 
@@ -776,7 +785,7 @@ include '../Includes/authcheck.php';
 
                                     <div class="invoice-summary-row">
 
-                                        <span>Discount Amount</span>
+                                        <span>Return Amount</span>
 
                                         <strong id="discountAmount">0.00</strong>
 

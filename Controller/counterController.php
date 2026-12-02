@@ -125,15 +125,157 @@ if(isset($_GET["condition"]))
         }
         else
         {
+             $sql = "SELECT CounterDate
+                    FROM cashcounter
+                    WHERE CCID = ?
+                    LIMIT 1";
+
+            $counterData = $dbObj->getMultipleData($sql, [$CCID]);
+            $summaryDate = date('Y-m-d', strtotime($counterData[0]['CounterDate']));
             date_default_timezone_set("Asia/Colombo");
             $counter_date = date("Y-m-d h:i:s");
             $counter_stat = 0;
             $update = $counterObj->closeCounter($endAmount, $counter_date, $counter_stat, $CCID);
             if($update == true)
             {
+                $emailResponse = [
+                    'status' => 0,
+                    'message' => 'Counter closed, but the email was not sent.'
+                ];
+                try
+                {
+                    require_once '../Includes/email_functions.php';
+
+                    // Preserve the current login session for the PDF request
+                    $sessionName = session_name();
+                    $sessionId = session_id();
+
+                    // Build the PDF URL relative to this PHP handler
+                    $scheme = (
+                        isset($_SERVER['HTTPS']) &&
+                        $_SERVER['HTTPS'] !== 'off'
+                    ) ? 'https' : 'http';
+
+                    $scriptDirectory = rtrim(
+                        dirname($_SERVER['SCRIPT_NAME']),
+                        '/\\'
+                    );
+
+                    $pdfPath = $scriptDirectory . '/../Print/daily-summary.php';
+
+                    $pdfUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] .
+                        $pdfPath . '?' . http_build_query([
+                            'start_date' => $summaryDate,
+                            'output' => 'string'
+                        ]);
+
+                    // Release the session lock before making the PDF request
+                    if (session_status() === PHP_SESSION_ACTIVE)
+                    {
+                        session_write_close();
+                    }
+
+                    // Generate the Daily Summary PDF
+                    $ch = curl_init();
+
+                    curl_setopt_array($ch, [
+                        CURLOPT_URL => $pdfUrl,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_CONNECTTIMEOUT => 15,
+                        CURLOPT_TIMEOUT => 120,
+                        CURLOPT_COOKIE => $sessionName . '=' . $sessionId
+                    ]);
+
+                    $pdfContent = curl_exec($ch);
+                    $curlError = curl_error($ch);
+                    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+                    curl_close($ch);
+
+                    if ($pdfContent === false)
+                    {
+                        throw new Exception(
+                            'PDF generation request failed: ' . $curlError
+                        );
+                    }
+
+                    if ($httpCode !== 200)
+                    {
+                        throw new Exception(
+                            'PDF generation returned HTTP status ' . $httpCode
+                        );
+                    }
+
+                    // Confirm that the response is actually a PDF
+                    if (strncmp($pdfContent, '%PDF-', 5) !== 0)
+                    {
+                        throw new Exception(
+                            'The Daily Summary response is not a valid PDF.'
+                        );
+                    }
+
+                    // Prepare the email
+                    $recipient = 'mujahidmjhd2001@gmail.com';
+                    $subject = 'Daily Business Summary - ' . $summaryDate;
+
+                    $message = '
+                    <html>
+                    <body style="font-family: Arial, sans-serif; color: #333;">
+
+                        <div style="max-width: 600px; margin: auto; padding: 20px;">
+
+                            <h2 style="color: #6941C6;">
+                                Daily Business Summary
+                            </h2>
+
+                            <p>
+                                Hello,
+                            </p>
+
+                            <p>
+                                The cash counter has been closed successfully.
+                                Please find the Daily Business Summary attached
+                                for <strong>' . htmlspecialchars($summaryDate) . '</strong>.
+                            </p>
+
+                            <p>
+                                The attached report contains the business summary
+                                generated from Smart Edge POS.
+                            </p>
+
+                            <p style="margin-top: 25px;">
+                                Regards,<br>
+                                <strong>Smart Edge POS</strong>
+                            </p>
+
+                        </div>
+
+                    </body>
+                    </html>';
+
+                    // Attach the generated PDF directly from memory
+                    $attachment = [
+                        [
+                            'content' => $pdfContent,
+                            'name' => 'Daily-Business-Summary-' . $summaryDate . '.pdf'
+                        ]
+                    ];
+                    $bcc ="mujahidmjhd2001@gmail.com";
+                    $emailResponse = send_email(recipient: $recipient,subject: $subject,message: $message,attachments: $attachment, bcc: $bcc);
+                }
+                catch (\Throwable $e)
+                {
+                    error_log(
+                        'Daily Summary Email Error: ' . $e->getMessage()
+                    );
+                }
+
+                // Counter closure remains successful even if email fails
                 $result = [
                     "status" => 1,
-                    "message" => "Counter closed successfully."
+                    "message" => "Counter closed successfully.",
+                    "email" => $emailResponse
                 ];
             }
             else

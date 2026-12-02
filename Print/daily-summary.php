@@ -1448,5 +1448,15 @@ $pdf->writeHTML(
 
 
 $fileName = 'daily-summary-' . $selectedDate . '.pdf';
+
+// Return PDF content for email attachment
+if (isset($_GET['output']) && $_GET['output'] === 'string')
+{
+    header('Content-Type: application/pdf');
+    echo $pdf->Output($fileName, 'S');
+    exit;
+}
+
+// Normal browser PDF output
 $pdf->Output($fileName, 'I');
 exit;

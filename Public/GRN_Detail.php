@@ -106,9 +106,9 @@ else
                                 <div class="col-md-3 mb-3">
                                     <label for="address" class="form-label">Address</label>
                                     <p class="sup_address">
-                                        127, Wattalpola, <br>
+                                        <!-- 127, Wattalpola, <br>
                                         Panadura <br>
-                                        Mr. Mujahid Ahamed
+                                        Mr. Mujahid Ahamed -->
                                     </p>
                                 </div>
                                 <div class="col-md-3 mb-3">

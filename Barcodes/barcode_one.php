@@ -6,7 +6,6 @@ error_reporting(E_ALL);
 include "../Includes/includes.php";
 require '../vendor/autoload.php';
 
-session_start();
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -22,6 +21,7 @@ if (!isset($_GET['label'])) {
     exit;
 }
 
+$sup_id = !empty($_GET["sup_id"]) ? $_GET["sup_id"] : "";
 $label = $_GET['label'];
 $lbl_data = explode("_", $label);
 $product_id = $lbl_data[0];
@@ -30,7 +30,7 @@ $product_price = $lbl_data[1];
 // === Database Section === //
 $dbObj = new DBTransactions();
 
-// Product data
+// Product datas
 $sql_1 = "SELECT * FROM `pricehistory`
           INNER JOIN products ON products.PDID = pricehistory.ProductID
           WHERE ProductID = " . intval($product_id);
@@ -43,16 +43,22 @@ if (empty($prodData)) {
 $barcode = $prodData[0]['Barcode'];
 $item_name = $prodData[0]['ItemName'];
 
+$item_name = $prodData[0]['ItemName'];
+
+if (mb_strlen($item_name, 'UTF-8') > 15) {
+    $item_name = mb_substr($item_name, 0, 15, 'UTF-8');
+}
+
 // === Label configuration === //
 $dpi = 300; // Recommended for printing
 
 // Set label/sticker size in mm
 $lbl_width_mm = 30;
-$lbl_height_mm = 20;
+$lbl_height_mm = 15;
 
 // Sticker area (single label)
 $stk_width_mm = 30;
-$stk_height_mm = 20;
+$stk_height_mm = 15;
 
 // Margins (adjust if needed)
 $stk_margin_left_mm = 0;
@@ -90,7 +96,17 @@ $html = "
 <meta charset='UTF-8'>
 <title>Barcode Label</title>
 <style>
-    @page { margin: 0; }
+    @page { 
+        margin: 0; 
+        width: {$stk_width}px;
+        max-width: {$stk_width}px;
+        height: {$stk_height}px;
+        max-height: {$stk_height}px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+    }
     body { margin: 0; padding: 0; }
 
     * {
@@ -112,9 +128,9 @@ $html = "
     }
 
     .barcode {
-        width: 80%;
-        height: 50%;
-        margin-top: 2px;
+        width: 90%;
+        height: 45%;
+        margin-top: 15px;
     }
 
     .barcode-text {
@@ -125,12 +141,13 @@ $html = "
         margin-top:10px;    
     }
     .name {
-        font-size: 25px;
-        line-height: 25px;
-        font-weight: bold;
+        font-size: 18px;
+        line-height: 15px;
+        font-weight: bold;      
+        margin-top: 0;
     }
     .price {
-        font-size: 20px;
+        font-size: 0.35rem;
         margin: 0;
         font-weight: bold;
     }
@@ -138,10 +155,10 @@ $html = "
 </head>
 <body>
     <div class='label'>
-        <p class='name mt-5'>Next Edge Solutions</p>
         <img src='{$barcode_image}' class='barcode'>
         <p class='barcode-text'>{$barcode}</p>
-        <p class='price'>Rs: {$product_price}</p>
+        <p class='price'>Rs: {$product_price} {$item_name}</p>
+        <p class='price'>Aara Lovers</p>
     </div>
 </body>
 </html>

@@ -344,7 +344,32 @@ $btnText ="<i class='ti ti-device-desktop'></i> Close Counter";
 
                     if(response.status === 1)
                     {
+                        
                         parent.toastr.success(response.message, "Success");
+                        if (response.email)
+                        {
+                            if (response.email.status == 1)
+                            {
+                                parent.toastr.success(
+                                    response.email.message,
+                                    "Email Sent"
+                                );
+                            }
+                            else
+                            {
+                                parent.toastr.warning(
+                                    response.email.message,
+                                    "Email Warning"
+                                );
+                            }
+                        }
+                        else
+                        {
+                            // parent.toastr.warning(
+                            //     "Counter closed, but no email response was received.",
+                            //     "Email Warning"
+                            // );
+                        }
                         // Optional
                         setTimeout(() => {
                             parent.$("#modal2").iziModal("close");

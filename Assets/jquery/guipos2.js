@@ -1550,7 +1550,11 @@ function initialReturn()
         placeholder: 'Return No',
         minimumInputLength: 1,
         width: '90%',
-    });//get return search\
+    }).on('select2:open', function () {
+                setTimeout(function () {
+                    document.querySelector('.select2-search__field')?.focus();
+                }, 0);
+            });//get return search\
 }
 function openModal(url, title = "Modal"){
   $("#modal").iziModal('destroy');
@@ -2014,7 +2018,11 @@ $(document).ready(function(){
             placeholder: 'Search for Salesman',
             minimumInputLength: 1,
             width: '100%',
-        });//get customer search\
+        }).on('select2:open', function () {
+                setTimeout(function () {
+                    document.querySelector('.select2-search__field')?.focus();
+                }, 0);
+            });//get customer search\
     
         $("#search-salesmen").change(function(){
             var saleaman_id = $(this).val();
@@ -2058,7 +2066,11 @@ $(document).ready(function(){
             placeholder: 'Search for Customer',
             minimumInputLength: 1,
             width: '100%',
-        });//get customer search
+        }).on('select2:open', function () {
+                setTimeout(function () {
+                    document.querySelector('.select2-search__field')?.focus();
+                }, 0);
+            });//get customer search
         
         $("#search-customers").change(function(){
             var cust_id = $(this).val();

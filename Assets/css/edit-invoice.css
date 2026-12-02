@@ -1885,3 +1885,12 @@ body {
     font-weight: 500;
     white-space: nowrap;
 }
+#discType{
+    width: 92px;
+    height: 25px;
+    padding: 3px 6px;
+    border: 1px solid #cfd5e5;
+    border-radius: 5px;
+    text-align: right;
+    font-size: 12px;
+}
