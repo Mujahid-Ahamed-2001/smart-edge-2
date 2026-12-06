@@ -11,6 +11,20 @@ include '../Includes/authcheck.php';
   include '../View/head.php';
   // include '../View/loader.php';
   ?>
+  <style>
+    .sup_code {
+        width: 150px !important;
+    }
+
+    .sup_code:focus,
+    .sup_code:hover {
+        border: 2px solid;
+    }
+
+    .submit {
+        display: none;
+    }
+  </style>
 </head>
 
 <body>
@@ -140,6 +154,7 @@ include '../Includes/authcheck.php';
                         <thead>
                             <tr>
                                 <th>Supplier No</th>
+                                <th>Supplier Code.</th>
                                 <th>Distributer</th>
                                 <th>Supplier Name</th>
                                 <th>Contact</th>
@@ -156,6 +171,25 @@ include '../Includes/authcheck.php';
                                 ?>
                                 <tr data-id="<?php echo $row['SPID'];?>">
                                     <td><?php echo $row['SupplierNo'];?></td>
+                                    <td>
+                                        <form class="form_update_sup_code">
+                                            <input type="text"
+                                                class="form-control sup_code"
+                                                value="<?= htmlspecialchars($row['sup_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                data-original="<?= htmlspecialchars($row['sup_code'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                autocomplete="off">
+
+                                            <input type="hidden"
+                                                class="SPID"
+                                                value="<?= (int)$row['SPID'] ?>">
+
+                                            <button type="submit"
+                                                    class="btn btn-primary submit mt-2"
+                                                    style="display:none;">
+                                                Save
+                                            </button>
+                                        </form>
+                                    </td>
                                     <td><?php echo $row['Distributer'];?></td>
                                     <td><?php echo $row['SupplierName'];?></td>
                                     <td><?php echo $row['Contact'];?></td>
@@ -222,7 +256,114 @@ include '../Includes/authcheck.php';
                 searching: true,
                 // pageLength: 50,
             });
+
+
         });
+
+
+        $(document).ready(function () {
+
+            // Show Save button when supplier code changes
+            $(document).on('input keyup keydown', '.sup_code', function () {
+
+                let input = $(this);
+                let form = input.closest('.form_update_sup_code');
+                let originalValue = input.attr('data-original');
+                let currentValue = input.val();
+
+                let submitBtn = form.find('.submit');
+
+                submitBtn.stop(true, true).fadeIn(100);
+            });
+
+
+            // AJAX supplier code update
+            $(document).on('submit', '.form_update_sup_code', function (e) {
+
+                e.preventDefault();
+
+                let form = $(this);
+
+                let input = form.find('.sup_code');
+                let submitBtn = form.find('.submit');
+
+                let supCode = $.trim(input.val());
+                let SPID = form.find('.SPID').val();
+
+
+
+                submitBtn.prop('disabled', true).text('Saving...');
+
+                
+                $.ajax({
+                    url: '../Controller/updateSupplierCode.php',
+                    type: 'POST',
+                    dataType: 'json',
+
+                    data: {
+                        SPID: SPID,
+                        supCode: supCode
+                    },
+
+                    beforeSend: function () {
+
+                        submitBtn
+                            .prop('disabled', true)
+                            .html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+                    },
+
+                    success: function (response) {
+                        var message = response.message;
+
+                        if (response.status === 1) {
+
+                            input.attr('data-original', supCode);
+
+                            submitBtn
+                                .html('<i class="ti ti-check"></i> Saved')
+                                .removeClass('btn-primary')
+                                .addClass('btn-success');
+                            toastr.success(message, "Success");
+
+                            setTimeout(function () {
+                                submitBtn.fadeOut(150, function () {
+                                    submitBtn
+                                        .html('Save')
+                                        .removeClass('btn-success')
+                                        .addClass('btn-primary');
+                                });
+                            }, 700);
+
+                        } else {
+
+                            // alert(response.message || 'Unable to update supplier code.');
+                            toastr.error(message, "Error");
+
+                            submitBtn.html('Save');
+                        }
+                    },
+
+                    error: function (xhr, status, error) {
+
+                        console.error(error);
+
+                        // alert('Something went wrong. Please try again.');
+                        toastr.error("Something went wrong. Please try again.", "Error");
+
+                        submitBtn.html('Save');
+                    },
+
+                    complete: function () {
+
+                        submitBtn.prop('disabled', false);
+                    }
+                });
+
+
+            });
+
+        });
+
     </script>
 </body>
 </html>

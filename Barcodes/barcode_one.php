@@ -6,6 +6,8 @@ error_reporting(E_ALL);
 include "../Includes/includes.php";
 require '../vendor/autoload.php';
 
+// === Database Section === //
+$dbObj = new DBTransactions();
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -21,14 +23,27 @@ if (!isset($_GET['label'])) {
     exit;
 }
 
-$sup_id = !empty($_GET["sup_id"]) ? $_GET["sup_id"] : "";
+$sup_id = isset($_GET["sup_id"]) ? (int)$_GET["sup_id"] : 0;
+
+$sup_code = "";
+
+if ($sup_id > 0) {
+
+    $sql_sup = "SELECT sup_code
+                FROM suppliers
+                WHERE SPID = '$sup_id'";
+
+    $result_sup = $dbObj->getData($sql_sup);
+
+    $sup_code = !empty($result_sup[0]["sup_code"])
+                ? $result_sup[0]["sup_code"]
+                : "";
+}
 $label = $_GET['label'];
 $lbl_data = explode("_", $label);
 $product_id = $lbl_data[0];
 $product_price = $lbl_data[1];
 
-// === Database Section === //
-$dbObj = new DBTransactions();
 
 // Product datas
 $sql_1 = "SELECT * FROM `pricehistory`
@@ -158,7 +173,7 @@ $html = "
         <img src='{$barcode_image}' class='barcode'>
         <p class='barcode-text'>{$barcode}</p>
         <p class='price'>Rs: {$product_price} {$item_name}</p>
-        <p class='price'>Aara Lovers</p>
+        <p class='price'>Aara Lovers - {$sup_code}</p>
     </div>
 </body>
 </html>

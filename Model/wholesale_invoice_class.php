@@ -236,7 +236,7 @@ class wholesale_invoice extends Dbh
         }//try 
         catch (PDOException $e) 
         {
-            die("Error: Unable to insert data: " . $e->getMessage());
+            die("Error: Unable to insert data to invoice Details: " . $e->getMessage());
         }//catch
     }
 

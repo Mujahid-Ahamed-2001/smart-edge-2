@@ -1484,6 +1484,7 @@ function updategrndetail(element,GDID)
 function addtocart(ItemName, ProductNo, Barcode, PurchasePrice, SellingPrice, totqty, PDID, ExpDate, MnfDate, qty=1, GDID="")
 {
     var shopid = $("#shopLocation").val();
+    var grnSupplier = $("#grnSupplier").val();
     return $.ajax({
             url: '../AJAX/GRN/insertGRNdetails.php',
             method: 'POST',
@@ -1536,6 +1537,7 @@ function addtocart(ItemName, ProductNo, Barcode, PurchasePrice, SellingPrice, to
                         var ProductNo = response["ProductNo"];
          
                         var Barcode = response["Barcode"];
+                        var barcode_link = get_barcode_link(products_PDID,UnitSellPrice);
                         var tr =`<tr class="grn-row" id="grn-row-${GDID}">
                                     <td>
                                         <span class="row-number" data-gdid="${GDID}">${rowNo}</span>
@@ -1588,6 +1590,7 @@ function addtocart(ItemName, ProductNo, Barcode, PurchasePrice, SellingPrice, to
                                         <input type="date" name="expDate[]" id="expDate-${GDID}" class="form-control modern-input expDate grn-detail" value="${ExpDate}" data-gdid="${GDID}">
                                     </td>
                                     <td>
+                                    <a href="${barcode_link}" class=" border-0 bg-transparent w-100" style="font-size: 1.5rem;" data-id="1" target="_blank_"><i class="ti ti-barcode"></i></a>
                                         <button class="deletRow btn btn-danger delete-btn" id="deleteRow-${GDID}" data-gdid="${GDID}">
                                             <i class="ti ti-trash"></i>
                                         </button>
@@ -1603,6 +1606,12 @@ function addtocart(ItemName, ProductNo, Barcode, PurchasePrice, SellingPrice, to
                 toastr.error("An error occurred while inserting GRN details.", "Error");
             }
         });
+}
+function get_barcode_link(products_PDID, UnitSellPrice)
+{
+    var grnSupplier = $("#grnSupplier").val();
+    var link =`../Barcodes/barcode_one.php?label=${products_PDID}_${UnitSellPrice}&sup_id=${grnSupplier}`;
+    return link;
 }
 
 function addLineItem(ItemId)

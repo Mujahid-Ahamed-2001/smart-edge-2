@@ -34,6 +34,9 @@ function openModal3(url, title = "Modal"){
   });
   $("#modal3").iziModal('open');
 }
+function getShops(){
+    
+}
 $(document).on('click', '.open-modal2', function (e) {
     e.preventDefault();
     let url = $(this).attr('href');

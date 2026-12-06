@@ -90,9 +90,9 @@ Class Supplier extends Dbh
     {
         try
         {
-            $sql = "SELECT * FROM suppliers WHERE shop_SHID = ?;";
+            $sql = "SELECT * FROM suppliers ;";
             $stmt = $this->connect()->prepare($sql);
-            $stmt->execute([$shop_id]);
+            $stmt->execute();
             return $stmt->fetchAll();
         }//try
         catch (PDOException $e) 
